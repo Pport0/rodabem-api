@@ -18,7 +18,6 @@ export class DocumentoService {
     private prisma: PrismaService,
     private cloudinaryService: CloudinaryService,
   ) {}
-  
 
   async create(userId: number, data: CreateDocumentoDto) {
     const {
@@ -44,7 +43,6 @@ export class DocumentoService {
       const caminhao = await this.prisma.caminhao.findUnique({
         where: { id: caminhaoId },
       });
-
       if (!caminhao || caminhao.userId !== userId) {
         throw new ForbiddenException(
           'Voce nao pode vincular documento a este caminhao.',
@@ -68,12 +66,11 @@ export class DocumentoService {
 
     return {
       message: 'Documento cadastrado com sucesso',
-      documento,
+      documento: this.formatDocumento(documento),
     };
   }
 
   async findAll(userId: number) {
-    
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { diasAlertaVencimento: true },
@@ -85,25 +82,44 @@ export class DocumentoService {
     });
 
     return documentos.map((doc) => ({
-      ...doc,
+      ...this.formatDocumento(doc),
       vinculo: doc.caminhaoId ? 'CAMINHAO' : 'MOTORISTA',
       status: this.getStatus(doc.dataVencimento, diasAlerta),
       diasRestantes: this.getDiasRestantes(doc.dataVencimento),
     }));
   }
 
+  async findOne(userId: number, id: number) {
+    const doc = await this.prisma.documento.findUnique({ where: { id } });
+
+    if (!doc) throw new NotFoundException('Documento nao encontrado');
+    if (doc.userId !== userId) throw new ForbiddenException('Acesso nao permitido');
+
+    return {
+      ...this.formatDocumento(doc),
+      vinculo: doc.caminhaoId ? 'CAMINHAO' : 'MOTORISTA',
+      diasRestantes: this.getDiasRestantes(doc.dataVencimento),
+    };
+  }
+
+  async getArquivoUrl(userId: number, id: number): Promise<string> {
+    const doc = await this.prisma.documento.findUnique({ where: { id } });
+
+    if (!doc || doc.userId !== userId) {
+      throw new NotFoundException('Documento nao encontrado');
+    }
+    if (!doc.publicId) {
+      throw new NotFoundException('Este documento nao possui arquivo anexado');
+    }
+
+    return this.cloudinaryService.getSignedUrl(doc.publicId, 300);
+  }
+
   async update(userId: number, id: number, data: UpdateDocumentoDto) {
-    const doc = await this.prisma.documento.findUnique({
-      where: { id },
-    });
+    const doc = await this.prisma.documento.findUnique({ where: { id } });
 
-    if (!doc) {
-      throw new BadRequestException('Documento nao encontrado');
-    }
-
-    if (doc.userId !== userId) {
-      throw new ForbiddenException('Acesso nao permitido');
-    }
+    if (!doc) throw new BadRequestException('Documento nao encontrado');
+    if (doc.userId !== userId) throw new ForbiddenException('Acesso nao permitido');
 
     if (
       data.dataEmissao &&
@@ -113,30 +129,26 @@ export class DocumentoService {
       throw new BadRequestException('Data invalida');
     }
 
-    return this.prisma.documento.update({
+    const updated = await this.prisma.documento.update({
       where: { id },
       data: {
         ...data,
+        arquivoUrl: undefined,
         dataEmissao: data.dataEmissao ? new Date(data.dataEmissao) : undefined,
         dataVencimento: data.dataVencimento
           ? new Date(data.dataVencimento)
           : undefined,
       },
     });
+
+    return this.formatDocumento(updated);
   }
 
   async remove(userId: number, id: number) {
-    const doc = await this.prisma.documento.findUnique({
-      where: { id },
-    });
+    const doc = await this.prisma.documento.findUnique({ where: { id } });
 
-    if (!doc) {
-      throw new BadRequestException('Documento nao encontrado');
-    }
-
-    if (doc.userId !== userId) {
-      throw new ForbiddenException('Acesso nao permitido');
-    }
+    if (!doc) throw new BadRequestException('Documento nao encontrado');
+    if (doc.userId !== userId) throw new ForbiddenException('Acesso nao permitido');
 
     if (doc.publicId) {
       try {
@@ -151,17 +163,12 @@ export class DocumentoService {
       }
     }
 
-    await this.prisma.documento.delete({
-      where: { id },
-    });
+    await this.prisma.documento.delete({ where: { id } });
 
-    return {
-      message: 'Documento removido com sucesso',
-    };
+    return { message: 'Documento removido com sucesso' };
   }
 
   async alertasVencimento(userId: number) {
-
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { diasAlertaVencimento: true },
@@ -174,10 +181,7 @@ export class DocumentoService {
     const documentos = await this.prisma.documento.findMany({
       where: {
         userId,
-        dataVencimento: {
-          lte: limite,
-          gte: hoje,
-        },
+        dataVencimento: { lte: limite, gte: hoje },
       },
       orderBy: { dataVencimento: 'asc' },
       select: {
@@ -186,32 +190,50 @@ export class DocumentoService {
         numero: true,
         dataVencimento: true,
         caminhaoId: true,
+        publicId: true,
       },
     });
 
     if (documentos.length === 0) {
-      return {
-        alertas: [],
-        mensagem: 'Nenhum documento a vencer.',
-      };
+      return { alertas: [], mensagem: 'Nenhum documento a vencer.' };
     }
 
     return {
       alertas: documentos.map((doc) => ({
-        ...doc,
+        id: doc.id,
+        nome: doc.nome,
+        numero: doc.numero,
+        dataVencimento: doc.dataVencimento,
+        caminhaoId: doc.caminhaoId,
         vinculo: doc.caminhaoId ? 'CAMINHAO' : 'MOTORISTA',
         diasRestantes: this.getDiasRestantes(doc.dataVencimento),
+        possuiArquivo: !!doc.publicId,
       })),
       mensagem: `${documentos.length} documento(s) vencendo nos próximos ${diasAlerta} dias.`,
     };
   }
 
-  // diasAlerta agora é parâmetro, não mais this.diasAlerta fixo
+  private formatDocumento(doc: {
+    id: number;
+    nome: string;
+    numero: string;
+    dataEmissao: Date;
+    dataVencimento: Date;
+    observacao?: string | null;
+    arquivoUrl?: string | null;
+    publicId?: string | null;
+    caminhaoId?: number | null;
+    userId: number;
+    createdAt?: Date;
+    updatedAt?: Date;
+  }) {
+    const { arquivoUrl: _, ...rest } = doc;
+    return { ...rest, possuiArquivo: !!doc.publicId };
+  }
+
   private getStatus(dataVencimento: Date, diasAlerta: number) {
     const diff =
-      (new Date(dataVencimento).getTime() - Date.now()) /
-      (1000 * 60 * 60 * 24);
-
+      (new Date(dataVencimento).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
     if (diff < 0) return 'EXPIRADO';
     if (diff <= diasAlerta) return 'VENCENDO';
     return 'VALIDO';
@@ -219,8 +241,7 @@ export class DocumentoService {
 
   private getDiasRestantes(dataVencimento: Date) {
     return Math.ceil(
-      (new Date(dataVencimento).getTime() - Date.now()) /
-        (1000 * 60 * 60 * 24),
+      (new Date(dataVencimento).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
     );
   }
 }

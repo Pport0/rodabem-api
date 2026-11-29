@@ -1,76 +1,62 @@
 import {
-  Controller,
-  Post,
-  Get,
-  Put,
-  Delete,
   Body,
+  Controller,
+  Delete,
+  Get,
   Param,
+  ParseIntPipe,
+  Patch,
+  Post,
   Req,
   UseGuards,
-  UseInterceptors,
-  UploadedFile,
-  BadRequestException,
-  ParseIntPipe,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
-
-import { DocumentoService } from './documento.service';
-import { ScanDocumentoService } from './scan/scan-documento.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { DocumentoService } from './documento.service';
 import { CreateDocumentoDto } from './dto/create-documento.dto';
 import { UpdateDocumentoDto } from './dto/update-documento.dto';
-import { Express } from 'express';
 
+@UseGuards(JwtAuthGuard)
 @Controller('documentos')
 export class DocumentoController {
-  constructor(
-    private service: DocumentoService,
-    private scanService: ScanDocumentoService,
-  ) { }
+  constructor(private readonly documentoService: DocumentoService) {}
 
-  @UseGuards(JwtAuthGuard)
-  @Post('scan')
-  @UseInterceptors(FileInterceptor('documento'))
-  async scan(@UploadedFile() file: any) {
-    if (!file) {
-      throw new BadRequestException('Nenhum arquivo enviado.');
-    }
-    return this.scanService.processarDocumento(file);
-  }
-
-  y
-  @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Req() req, @Body() data: CreateDocumentoDto) {
-    return this.service.create(req.user.userId, data);
+  create(@Req() req, @Body() dto: CreateDocumentoDto) {
+    return this.documentoService.create(req.user.userId, dto);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get()
   findAll(@Req() req) {
-    return this.service.findAll(req.user.userId);
+    return this.documentoService.findAll(req.user.userId);
   }
 
-  @UseGuards(JwtAuthGuard)
-  @Put(':id')
+  @Get('alertas')
+  alertas(@Req() req) {
+    return this.documentoService.alertasVencimento(req.user.userId);
+  }
+
+  @Get(':id/arquivo')
+  async getArquivo(@Req() req, @Param('id', ParseIntPipe) id: number) {
+    const url = await this.documentoService.getArquivoUrl(req.user.userId, id);
+    return { url };
+  }
+
+  @Get(':id')
+  findOne(@Req() req, @Param('id', ParseIntPipe) id: number) {
+    return this.documentoService.findOne(req.user.userId, id);
+  }
+
+  @Patch(':id')
   update(
     @Req() req,
     @Param('id', ParseIntPipe) id: number,
-    @Body() data: UpdateDocumentoDto,
+    @Body() dto: UpdateDocumentoDto,
   ) {
-    return this.service.update(req.user.userId, id, data);
+    return this.documentoService.update(req.user.userId, id, dto);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   remove(@Req() req, @Param('id', ParseIntPipe) id: number) {
-    return this.service.remove(req.user.userId, id);
-  }
-
-  @UseGuards(JwtAuthGuard)
-  @Get('alertas')
-  alertasVencimento(@Req() req) {
-    return this.service.alertasVencimento(req.user.userId);
+    return this.documentoService.remove(req.user.userId, id);
   }
 }
