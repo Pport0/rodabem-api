@@ -30,9 +30,24 @@ export class LancamentosService {
 
   private whereData(inicio?: Date, fim?: Date) {
     if (!inicio && !fim) return undefined;
+
+    let fimAjustado = fim;
+    if (fim) {
+      
+      if (
+        fim.getUTCHours() === 0 &&
+        fim.getUTCMinutes() === 0 &&
+        fim.getUTCSeconds() === 0 &&
+        fim.getUTCMilliseconds() === 0
+      ) {
+        fimAjustado = new Date(fim);
+        fimAjustado.setUTCHours(23, 59, 59, 999);
+      }
+    }
+
     return {
-      ...(inicio ? { gte: inicio } : {}),
-      ...(fim    ? { lte: fim    } : {}),
+      ...(inicio      ? { gte: inicio      } : {}),
+      ...(fimAjustado ? { lte: fimAjustado } : {}),
     };
   }
 
