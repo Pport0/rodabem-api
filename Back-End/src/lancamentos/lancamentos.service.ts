@@ -124,55 +124,74 @@ export class LancamentosService {
       }),
     ]);
 
-    const totalReceitas = lancamentos
-      .filter((l) => l.tipo === 'RECEITA')
-      .reduce((acc, l) => acc + Number(l.valor), 0);
+    // ── totais e categorias separados por tipo ────────────────────────────────
+    let totalReceitas = 0;
+    let totalLancamentosDespesa = 0;
+    const receitasPorCategoria: Record<string, number> = {};
+    const despesasPorCategoria: Record<string, number> = {};
 
-    const totalLancamentosDespesa = lancamentos
-      .filter((l) => l.tipo === 'DESPESA')
-      .reduce((acc, l) => acc + Number(l.valor), 0);
+    for (const l of lancamentos) {
+      const valor = Number(l.valor);
+      const cat   = l.categoria as string;
+      if (l.tipo === 'RECEITA') {
+        totalReceitas += valor;
+        receitasPorCategoria[cat] = parseFloat(
+          ((receitasPorCategoria[cat] ?? 0) + valor).toFixed(2),
+        );
+      } else {
+        totalLancamentosDespesa += valor;
+        despesasPorCategoria[cat] = parseFloat(
+          ((despesasPorCategoria[cat] ?? 0) + valor).toFixed(2),
+        );
+      }
+    }
 
-    const totalCombustivel = abastecimentos
-      .reduce((acc, a) => acc + Number(a.valorTotal), 0);
+    const totalCombustivel = abastecimentos.reduce(
+      (acc, a) => acc + Number(a.valorTotal),
+      0,
+    );
 
-    const totalDespesas = parseFloat((totalLancamentosDespesa + totalCombustivel).toFixed(2));
+    if (totalCombustivel > 0) {
+      despesasPorCategoria['COMBUSTIVEL'] = parseFloat(totalCombustivel.toFixed(2));
+    }
+
+    const totalDespesas = parseFloat(
+      (totalLancamentosDespesa + totalCombustivel).toFixed(2),
+    );
     const saldo = parseFloat((totalReceitas - totalDespesas).toFixed(2));
 
-    const porCategoria: Record<string, number> = {};
-    for (const l of lancamentos) {
-      const cat = l.categoria as string;
-      porCategoria[cat] = parseFloat(((porCategoria[cat] ?? 0) + Number(l.valor)).toFixed(2));
-    }
-    porCategoria['COMBUSTIVEL'] = parseFloat(totalCombustivel.toFixed(2));
-
+    // ── histórico unificado ───────────────────────────────────────────────────
     const historico = [
       ...lancamentos.map((l) => ({
-        tipo: l.tipo,
+        id:        l.id,
+        tipo:      l.tipo,
         categoria: l.categoria,
-        valor: Number(l.valor),
+        valor:     Number(l.valor),
         descricao: l.descricao,
-        data: l.data,
-        origem: 'lancamento' as const,
-        id: l.id,
+        data:      l.data,
+        origem:    'lancamento' as const,
       })),
       ...abastecimentos.map((a) => ({
-        tipo: 'DESPESA' as const,
+        id:        a.id,
+        tipo:      'DESPESA' as const,
         categoria: 'COMBUSTIVEL' as const,
-        valor: Number(a.valorTotal),
+        valor:     Number(a.valorTotal),
         descricao: `${a.totalLitros}L — R$ ${Number(a.precoPorLitro).toFixed(3)}/L`,
-        data: a.dataAbastecimento,
-        origem: 'abastecimento' as const,
-        id: a.id,
+        data:      a.dataAbastecimento,
+        origem:    'abastecimento' as const,
       })),
     ].sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
 
     return {
-      periodo: { dataInicio: inicio ?? null, dataFim: fim ?? null },
-      totalReceitas: parseFloat(totalReceitas.toFixed(2)),
+      periodo:          { dataInicio: inicio ?? null, dataFim: fim ?? null },
+      totalReceitas:    parseFloat(totalReceitas.toFixed(2)),
       totalDespesas,
       totalCombustivel: parseFloat(totalCombustivel.toFixed(2)),
       saldo,
-      porCategoria,
+      porCategoria: {
+        receitas: receitasPorCategoria,
+        despesas: despesasPorCategoria,
+      },
       historico,
     };
   }
