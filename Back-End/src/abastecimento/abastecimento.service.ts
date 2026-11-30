@@ -143,8 +143,18 @@ export class AbastecimentoService {
       throw new BadRequestException('dataInicio e dataFim são obrigatórios.');
     }
 
-    const inicio = new Date(dataInicio + 'T00:00:00.000Z');
-    const fim = new Date(dataFim + 'T23:59:59.999Z');
+    const inicio = new Date(dataInicio);
+    let fim = new Date(dataFim);
+
+    if (
+      fim.getUTCHours() === 0 &&
+      fim.getUTCMinutes() === 0 &&
+      fim.getUTCSeconds() === 0 &&
+      fim.getUTCMilliseconds() === 0
+    ) {
+      fim = new Date(fim);
+      fim.setUTCHours(23, 59, 59, 999);
+    }
 
     if (inicio > fim) {
       throw new BadRequestException('dataInicio não pode ser maior que dataFim.');
