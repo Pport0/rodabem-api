@@ -81,7 +81,16 @@ export default function Perfil() {
       return updateDiasAlertaVencimento(days);
     },
     onSuccess: async (updatedUser) => {
-      queryClient.setQueryData(["perfil"], updatedUser);
+      queryClient.setQueryData<User | null>(["perfil"], (cachedProfile) => {
+        const currentProfile = cachedProfile ?? perfil ?? user;
+        if (!currentProfile) return updatedUser;
+        return {
+          ...currentProfile,
+          ...updatedUser,
+          cpf: cachedProfile?.cpf ?? perfil?.cpf ?? user?.cpf ?? updatedUser.cpf,
+        };
+      });
+      await queryClient.invalidateQueries({ queryKey: ["perfil"] });
       await queryClient.invalidateQueries({ queryKey: ["documentos"] });
       await queryClient.invalidateQueries({ queryKey: ["documentos", "alertas"] });
       await syncExpiryNotifications();

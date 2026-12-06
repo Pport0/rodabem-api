@@ -9,6 +9,7 @@ import {
 } from "@/services/abastecimentoService";
 import { Toast } from "@/shared/ui/molecules/Toast";
 import { queryClient } from "@/utils/queryClient";
+import { getLocalMonthRange } from "@/utils/localMonthRange";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
@@ -24,13 +25,6 @@ import {
   useColorScheme,
   View,
 } from "react-native";
-
-function toDateParam(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 
 function formatMonth(date: Date) {
   return new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" })
@@ -69,8 +63,7 @@ export default function AbastecimentosScreen() {
     const agora = new Date();
     return new Date(agora.getFullYear(), agora.getMonth(), 1);
   });
-  const dataInicio = toDateParam(mesSelecionado);
-  const dataFim = toDateParam(new Date(mesSelecionado.getFullYear(), mesSelecionado.getMonth() + 1, 0));
+  const { dataInicio, dataFim } = getLocalMonthRange(mesSelecionado);
   const tituloMes = formatMonth(mesSelecionado);
 
   const relatorioQuery = useQuery({

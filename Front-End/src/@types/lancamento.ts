@@ -42,6 +42,9 @@ export interface LancamentoRelatorio {
   totalDespesas: number;
   totalCombustivel: number;
   saldo: number;
-  porCategoria: Record<string, number>;
+  porCategoria: {
+    receitas: Record<string, number>;
+    despesas: Record<string, number>;
+  };
   historico: LancamentoHistoricoItem[];
 }
