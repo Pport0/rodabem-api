@@ -1,5 +1,4 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { CloudinaryService } from '../../caminhao/scan/cloudinary.service';
 import * as Tesseract from 'tesseract.js';
 import * as fs from 'fs';
@@ -9,17 +8,15 @@ import { fromBuffer } from 'pdf2pic';
 import { fileTypeFromBuffer } from 'file-type';
 
 const FORMATOS_ACEITOS = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
-const TAMANHO_MAXIMO = 12 * 1024 * 1024
+const TAMANHO_MAXIMO = 12 * 1024 * 1024;
 
 @Injectable()
 export class ScanDocumentoService {
   constructor(
-    private configService: ConfigService,
     private cloudinaryService: CloudinaryService,
   ) {}
 
   async processarDocumento(file: any) {
-    
     if (!file.buffer || file.buffer.length === 0) {
       throw new BadRequestException('Arquivo vazio não é permitido.');
     }
@@ -39,9 +36,8 @@ export class ScanDocumentoService {
       );
     }
 
-    const { url, publicId } = await this.cloudinaryService.uploadFile(
+    const { publicId } = await this.cloudinaryService.uploadFile(
       file.buffer,
-      mimetypeReal,
       file.originalname,
     );
 
@@ -59,7 +55,6 @@ export class ScanDocumentoService {
     else if (totalCampos >= 2) confianca = 'media';
 
     return {
-      arquivoUrl: url,
       publicId,
       dadosExtraidos,
       camposObrigatoriosFaltando,
@@ -107,15 +102,15 @@ export class ScanDocumentoService {
 
       console.log('Texto extraído pelo OCR:\n', text);
 
-  return this.interpretarTexto(text);
-    } catch (error: any) { 
+      return this.interpretarTexto(text);
+    } catch (error: any) {
       console.error('Tesseract error:', error?.message);
       if (worker) await worker.terminate().catch(() => {});
       return this.camposVazios();
     } finally {
       if (fs.existsSync(`${tempPath}.jpg`)) fs.unlinkSync(`${tempPath}.jpg`);
     }
-  }s
+  }
 
   private interpretarTexto(texto: string) {
     const nome = this.detectarNomeDocumento(texto);

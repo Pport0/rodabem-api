@@ -7,22 +7,36 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Put,
   Req,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { DocumentoService } from './documento.service';
 import { CreateDocumentoDto } from './dto/create-documento.dto';
 import { UpdateDocumentoDto } from './dto/update-documento.dto';
+import { ScanDocumentoService } from './scan/scan-documento.service';
 
 @UseGuards(JwtAuthGuard)
 @Controller('documentos')
 export class DocumentoController {
-  constructor(private readonly documentoService: DocumentoService) {}
+  constructor(
+    private readonly documentoService: DocumentoService,
+    private readonly scanDocumentoService: ScanDocumentoService,
+  ) {}
 
   @Post()
   create(@Req() req, @Body() dto: CreateDocumentoDto) {
     return this.documentoService.create(req.user.userId, dto);
+  }
+
+  @Post('scan')
+  @UseInterceptors(FileInterceptor('file'))
+  scan(@UploadedFile() file: any) {
+    return this.scanDocumentoService.processarDocumento(file);
   }
 
   @Get()
@@ -44,6 +58,15 @@ export class DocumentoController {
   @Get(':id')
   findOne(@Req() req, @Param('id', ParseIntPipe) id: number) {
     return this.documentoService.findOne(req.user.userId, id);
+  }
+
+  @Put(':id')
+  updatePut(
+    @Req() req,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateDocumentoDto,
+  ) {
+    return this.documentoService.update(req.user.userId, id, dto);
   }
 
   @Patch(':id')
