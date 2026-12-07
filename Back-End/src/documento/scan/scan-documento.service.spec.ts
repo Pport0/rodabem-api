@@ -73,13 +73,9 @@ describe('ScanDocumentoService', () => {
     worker.terminate.mockResolvedValue(undefined);
     worker.recognize.mockResolvedValue({ data: { text: '' } });
     cloudinaryService.uploadFile.mockResolvedValue({
-      url: 'https://cdn/cnh.jpg',
       publicId: 'rodabem/cnh',
     });
-    service = new ScanDocumentoService(
-      configService as any,
-      cloudinaryService as any,
-    );
+    service = new ScanDocumentoService(cloudinaryService as any);
   });
 
   describe('validacao do arquivo', () => {
@@ -226,12 +222,12 @@ describe('ScanDocumentoService', () => {
       expect(dadosExtraidos).toEqual(semCampos);
     });
 
-    it('deve manter a url do arquivo mesmo quando o OCR falha', async () => {
+    it('deve manter o arquivo enviado mesmo quando o OCR falha', async () => {
       worker.recognize.mockRejectedValue(new Error('tesseract quebrou'));
 
       const resultado = await service.processarDocumento(arquivo());
 
-      expect(resultado.arquivoUrl).toBe('https://cdn/cnh.jpg');
+      expect(resultado.publicId).toBe('rodabem/cnh');
     });
   });
 

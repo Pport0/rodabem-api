@@ -9,6 +9,9 @@ jest.mock('cloudinary', () => ({
       upload_stream: jest.fn(),
       destroy: jest.fn(),
     },
+    utils: {
+      private_download_url: jest.fn(() => 'https://cdn/assinada'),
+    },
   },
 }));
 
@@ -56,18 +59,23 @@ describe('CloudinaryService', () => {
   });
 
   describe('uploadFile', () => {
-    it('deve resolver com a url segura e o identificador publico', async () => {
+    it('deve devolver apenas o identificador, nunca uma url publica do arquivo', async () => {
       responderUpload(null, {
         secure_url: 'https://cdn/arquivo.jpg',
         public_id: 'rodabem/arquivo',
       });
 
-      await expect(
-        service.uploadFile(buffer, 'image/jpeg', 'documento.jpg'),
-      ).resolves.toEqual({
-        url: 'https://cdn/arquivo.jpg',
+      await expect(service.uploadFile(buffer, 'documento.jpg')).resolves.toEqual({
         publicId: 'rodabem/arquivo',
       });
+    });
+
+    it('deve enviar o arquivo como restrito, e nao como publico', async () => {
+      responderUpload(null, { secure_url: 'u', public_id: 'p' });
+
+      await service.uploadFile(buffer, 'documento.jpg');
+
+      expect(opcoesDoUpload().type).toBe('authenticated');
     });
 
     it('deve enviar o buffer recebido para o stream de upload', async () => {
@@ -81,7 +89,7 @@ describe('CloudinaryService', () => {
           }),
         })) as any);
 
-      await service.uploadFile(buffer, 'image/jpeg', 'documento.jpg');
+      await service.uploadFile(buffer, 'documento.jpg');
 
       expect(end).toHaveBeenCalledWith(buffer);
     });
@@ -93,7 +101,7 @@ describe('CloudinaryService', () => {
     it('deve definir um timeout para o envio', async () => {
       responderUpload(null, { secure_url: 'u', public_id: 'p' });
 
-      await service.uploadFile(buffer, 'image/jpeg', 'documento.jpg');
+      await service.uploadFile(buffer, 'documento.jpg');
 
       expect(opcoesDoUpload().timeout).toBe(120000);
     });
@@ -102,7 +110,7 @@ describe('CloudinaryService', () => {
       responderUpload(new Error('falha de rede'), null);
 
       await expect(
-        service.uploadFile(buffer, 'image/jpeg', 'documento.jpg'),
+        service.uploadFile(buffer, 'documento.jpg'),
       ).rejects.toThrow(BadRequestException);
     });
 
@@ -110,7 +118,7 @@ describe('CloudinaryService', () => {
       responderUpload(new Error('Invalid api_key'), null);
 
       await expect(
-        service.uploadFile(buffer, 'image/jpeg', 'documento.jpg'),
+        service.uploadFile(buffer, 'documento.jpg'),
       ).rejects.toThrow('Erro ao fazer upload do arquivo.');
     });
 
@@ -118,11 +126,41 @@ describe('CloudinaryService', () => {
       responderUpload(null, null);
 
       await expect(
-        service.uploadFile(buffer, 'image/jpeg', 'documento.jpg'),
+        service.uploadFile(buffer, 'documento.jpg'),
       ).rejects.toThrow(BadRequestException);
     });
 
 
+  });
+
+  describe('getSignedUrl', () => {
+    it('deve gerar url assinada e temporaria para o arquivo restrito', async () => {
+      const agora = 1800000000;
+      jest.spyOn(Date, 'now').mockReturnValue(agora * 1000);
+
+      await service.getSignedUrl('rodabem/arquivo', 300);
+
+      expect(cloudinary.utils.private_download_url).toHaveBeenCalledWith(
+        'rodabem/arquivo',
+        '',
+        expect.objectContaining({ type: 'authenticated', expires_at: agora + 300 }),
+      );
+      jest.spyOn(Date, 'now').mockRestore();
+    });
+
+    it('deve usar validade padrao quando nenhuma e informada', async () => {
+      const agora = 1800000000;
+      jest.spyOn(Date, 'now').mockReturnValue(agora * 1000);
+
+      await service.getSignedUrl('rodabem/arquivo');
+
+      expect(cloudinary.utils.private_download_url).toHaveBeenCalledWith(
+        'rodabem/arquivo',
+        '',
+        expect.objectContaining({ expires_at: agora + 300 }),
+      );
+      jest.spyOn(Date, 'now').mockRestore();
+    });
   });
 
   describe('deleteFile', () => {
@@ -131,7 +169,10 @@ describe('CloudinaryService', () => {
 
       await service.deleteFile('rodabem/arquivo');
 
-      expect(cloudinary.uploader.destroy).toHaveBeenCalledWith('rodabem/arquivo');
+      expect(cloudinary.uploader.destroy).toHaveBeenCalledWith(
+        'rodabem/arquivo',
+        expect.objectContaining({ type: 'authenticated' }),
+      );
     });
 
     it('deve propagar falha ao remover o arquivo', async () => {
