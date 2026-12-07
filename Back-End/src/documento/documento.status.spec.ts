@@ -1,4 +1,3 @@
-import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { DocumentoService } from './documento.service';
 import { CloudinaryService } from '../caminhao/scan/cloudinary.service';
@@ -18,11 +17,12 @@ describe('DocumentoService — status pelo vencimento', () => {
           provide: PrismaService,
           useValue: {
             documento: { findMany: jest.fn(async () => documentos) },
+            user: {
+              findUnique: jest.fn(async () =>
+                diasAlerta === undefined ? null : { diasAlertaVencimento: diasAlerta },
+              ),
+            },
           },
-        },
-        {
-          provide: ConfigService,
-          useValue: { get: jest.fn(() => diasAlerta) },
         },
         {
           provide: CloudinaryService,

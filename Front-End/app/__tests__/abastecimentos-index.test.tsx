@@ -388,10 +388,17 @@ describe('Listagem de abastecimentos - navegacao por mes', () => {
 
     const { dataInicio, dataFim } = periodoConsultado();
     const agora = new Date();
+    const mes = String(agora.getMonth() + 1).padStart(2, '0');
     const ultimoDia = new Date(agora.getFullYear(), agora.getMonth() + 1, 0).getDate();
 
-    expect(dataInicio.slice(-2)).toBe('01');
-    expect(dataFim.slice(-2)).toBe(String(ultimoDia).padStart(2, '0'));
+    expect(dataInicio).toMatch(
+      new RegExp(`^${agora.getFullYear()}-${mes}-01T00:00:00\\.000[+-]\\d{2}:\\d{2}$`),
+    );
+    expect(dataFim).toMatch(
+      new RegExp(
+        `^${agora.getFullYear()}-${mes}-${String(ultimoDia).padStart(2, '0')}T23:59:59\\.999[+-]\\d{2}:\\d{2}$`,
+      ),
+    );
   });
 
   it('deve recuar para o mes anterior', async () => {
