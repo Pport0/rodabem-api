@@ -56,7 +56,7 @@ export default function NovoCaminhao() {
   const [chassi, setChassi] = useState("");
   const [scanMessage, setScanMessage] = useState("");
   const [scanConfidence, setScanConfidence] = useState<"alta" | "media" | "baixa" | "">("");
-  const [scanArquivoUrl, setScanArquivoUrl] = useState("");
+  const [scanFileProcessed, setScanFileProcessed] = useState(false);
   const [errors, setErrors] = useState<CaminhaoFormErrors>({});
 
   const scanStatusText = useMemo(() => {
@@ -140,7 +140,7 @@ export default function NovoCaminhao() {
     if (dados.especieTipo) setEspecieTipo(dados.especieTipo);
     if (dados.chassi) setChassi(dados.chassi);
 
-    setScanArquivoUrl(result.arquivoUrl);
+    setScanFileProcessed(Boolean(result.publicId));
     setScanConfidence(result.confianca);
     setScanMessage(result.mensagem);
     setErrors({});
@@ -267,9 +267,9 @@ export default function NovoCaminhao() {
           <View style={styles.scanCard}>
             <ScaledText style={styles.scanCardLabel}>Resultado do scan</ScaledText>
             <ScaledText style={styles.scanCardText}>{scanStatusText}</ScaledText>
-            {!!scanArquivoUrl && (
-              <ScaledText style={styles.scanCardMeta} numberOfLines={2}>
-                Arquivo enviado: {scanArquivoUrl}
+            {scanFileProcessed && (
+              <ScaledText style={styles.scanCardMeta}>
+                Arquivo usado para leitura
               </ScaledText>
             )}
           </View>

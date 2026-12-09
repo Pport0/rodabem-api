@@ -41,7 +41,7 @@ function getStatusConfig(primaryColor: string): Record<
   };
 }
 
-export function DocumentoCard({ documento, onEdit, onDelete }: { documento: Documento; onEdit?: () => void; onDelete?: () => void }) {
+export function DocumentoCard({ documento, onEdit, onDelete, onViewFile }: { documento: Documento; onEdit?: () => void; onDelete?: () => void; onViewFile?: () => void }) {
   const colorScheme = useColorScheme();
   const primaryColor = colors[colorScheme ?? 'light'].primary;
 
@@ -66,15 +66,20 @@ export function DocumentoCard({ documento, onEdit, onDelete }: { documento: Docu
             {formattedDate}
           </ScaledText>
           <ScaledText style={styles.docLink}>{vinculoLabel}</ScaledText>
+          {documento.possuiArquivo && onViewFile && (
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={`Ver arquivo de ${documento.nome}`}
+              onPress={onViewFile}
+              style={styles.viewFileButton}
+              activeOpacity={0.75}
+            >
+              <Ionicons name="eye-outline" size={16} color={primaryColor} />
+              <ScaledText style={[styles.viewFileText, { color: primaryColor }]}>Ver arquivo</ScaledText>
+            </TouchableOpacity>
+          )}
         </View>
         <View style={styles.docActions}>
-          <View style={styles.eyeBtn}>
-            <Ionicons
-              name="eye-outline"
-              size={18}
-              color={isExpired ? "#E53E3E" : primaryColor}
-            />
-          </View>
           {(onEdit || onDelete) && <View style={styles.actionRow}>
             {onEdit && <TouchableOpacity accessibilityLabel="Editar documento" onPress={onEdit} style={styles.smallAction}><Ionicons name="create-outline" size={18} color={primaryColor} /></TouchableOpacity>}
             {onDelete && <TouchableOpacity accessibilityLabel="Excluir documento" onPress={onDelete} style={styles.smallAction}><Ionicons name="trash-outline" size={18} color="#E53E3E" /></TouchableOpacity>}
@@ -143,14 +148,8 @@ const styles = StyleSheet.create({
     docActions: {
       paddingTop: 2,
     },
-    eyeBtn: {
-      width: 40,
-      height: 40,
-      borderRadius: 10,
-      backgroundColor: "#fff5ee",
-      justifyContent: "center",
-      alignItems: "center",
-    },
+    viewFileButton: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, marginTop: 8, paddingVertical: 5, paddingHorizontal: 9, borderRadius: 8, backgroundColor: "#fff5ee" },
+    viewFileText: { fontSize: 12, fontWeight: "700" },
     actionRow: { flexDirection: "row", gap: 6, marginTop: 8 },
     smallAction: { width: 34, height: 34, borderRadius: 9, backgroundColor: "#f7f7f7", alignItems: "center", justifyContent: "center" },
     renewBtn: {

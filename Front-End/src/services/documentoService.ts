@@ -24,6 +24,11 @@ export async function getDocumentos(): Promise<Documento[]> {
   return response.data;
 }
 
+export async function getDocumentoArquivoUrl(id: number): Promise<string> {
+  const response = await api.get<{ url: string }>(`/documentos/${id}/arquivo`);
+  return response.data.url;
+}
+
 export async function getAlertasVencimento(): Promise<AlertasVencimentoResponse> {
   const response = await api.get<AlertasVencimentoResponse>("/documentos/alertas");
   return response.data;

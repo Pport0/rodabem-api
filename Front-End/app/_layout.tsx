@@ -123,6 +123,7 @@ function RootLayoutNav() {
                 <Stack.Screen name="editarPerfil" options={{ headerShown: true, header: () => <Header title="Editar Perfil" /> }} />
                 <Stack.Screen name="caminhoes/novo" options={{ headerShown: true, header: () => <Header title="Novo Caminhão" /> }} />
                 <Stack.Screen name="documentos/novo" options={{ headerShown: true, header: () => <Header title="Novo Documento" /> }} />
+                <Stack.Screen name="documentos/arquivo/[id]" options={{ headerShown: true, header: () => <Header title="Arquivo do documento" /> }} />
                 <Stack.Screen name="abastecimentos/index" options={{ headerShown: true, header: () => <Header title="Abastecimentos" /> }} />
                 <Stack.Screen name="abastecimentos/novo" options={{ headerShown: true, header: () => <Header title="Novo Abastecimento" /> }} />
                 <Stack.Screen name="financeiro" options={{ headerShown: true, header: () => <Header title="Financeiro" /> }} />

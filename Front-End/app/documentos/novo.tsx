@@ -51,7 +51,7 @@ export default function NovoDocumento() {
   const [dataEmissao, setDataEmissao] = useState<Date | null>(null);
   const [dataVencimento, setDataVencimento] = useState<Date | null>(null);
   const [observacao, setObservacao] = useState("");
-  const [arquivoUrl, setArquivoUrl] = useState("");
+  const [publicId, setPublicId] = useState("");
   const [scanMessage, setScanMessage] = useState("");
   const [scanConfidence, setScanConfidence] = useState<"alta" | "media" | "baixa" | "">("");
   const [vincularAoCaminhao, setVincularAoCaminhao] = useState(Boolean(caminhaoId || meuCaminhao?.id));
@@ -112,7 +112,7 @@ export default function NovoDocumento() {
     if (dados.dataEmissao) setDataEmissao(parseOCRDate(dados.dataEmissao));
     if (dados.dataVencimento) setDataVencimento(parseOCRDate(dados.dataVencimento));
     if (dados.observacao) setObservacao(dados.observacao);
-    setArquivoUrl(result.arquivoUrl);
+    setPublicId(result.publicId);
     setScanConfidence(result.confianca);
     setScanMessage(result.mensagem);
     setErrors({});
@@ -159,7 +159,7 @@ export default function NovoDocumento() {
       dataEmissao: dataEmissao!.toISOString(),
       dataVencimento: dataVencimento!.toISOString(),
       observacao: observacao.trim() || undefined,
-      arquivoUrl: arquivoUrl || undefined,
+      publicId: publicId || undefined,
       caminhaoId: resolvedCaminhaoId,
     });
   };
@@ -222,9 +222,9 @@ export default function NovoDocumento() {
           <View style={styles.scanCard}>
             <ScaledText style={styles.scanCardLabel}>Resultado do scan</ScaledText>
             <ScaledText style={styles.scanCardText}>{scanStatusText}</ScaledText>
-            {!!arquivoUrl && (
-              <ScaledText style={styles.scanCardMeta} numberOfLines={2}>
-                Arquivo enviado: {arquivoUrl}
+            {!!publicId && (
+              <ScaledText style={styles.scanCardMeta}>
+                Arquivo anexado
               </ScaledText>
             )}
           </View>

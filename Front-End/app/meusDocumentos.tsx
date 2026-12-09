@@ -64,7 +64,7 @@ export default function MeusDocumentos() {
         <FlatList
           data={documentos}
           keyExtractor={(item) => String(item.id)}
-          renderItem={({ item }) => <DocumentoCard documento={item} onEdit={() => router.push({ pathname: "/documentos/editar", params: { id: String(item.id), nome: item.nome, numero: item.numero, dataEmissao: item.dataEmissao, dataVencimento: item.dataVencimento, observacao: item.observacao ?? "" } } as any)} onDelete={() => confirmDelete(item)} />}
+          renderItem={({ item }) => <DocumentoCard documento={item} onEdit={() => router.push({ pathname: "/documentos/editar", params: { id: String(item.id), nome: item.nome, numero: item.numero, dataEmissao: item.dataEmissao, dataVencimento: item.dataVencimento, observacao: item.observacao ?? "" } } as any)} onDelete={() => confirmDelete(item)} onViewFile={() => item.id && router.push({ pathname: "/documentos/arquivo/[id]", params: { id: String(item.id) } } as any)} />}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           onRefresh={refetch}

@@ -1,5 +1,4 @@
 export interface TruckScanResponse {
-  arquivoUrl: string;
   publicId: string;
   dadosExtraidos: {
     placa?: string | null;
@@ -18,7 +17,6 @@ export interface TruckScanResponse {
 }
 
 export interface DocumentoScanResponse {
-  arquivoUrl: string;
   publicId: string;
   dadosExtraidos: {
     nome?: string | null;

@@ -7,7 +7,7 @@ export interface Documento {
   dataEmissao: string;
   dataVencimento: string;
   observacao?: string;
-  arquivoUrl?: string;
+  possuiArquivo?: boolean;
   vinculo?: DocumentoVinculo;
   status?: string;
   diasRestantes?: number;
@@ -22,6 +22,7 @@ export interface AlertaVencimento {
   caminhaoId?: number | null;
   vinculo: DocumentoVinculo;
   diasRestantes: number;
+  possuiArquivo?: boolean;
 }
 
 export interface AlertasVencimentoResponse {
@@ -36,7 +37,7 @@ export interface CreateDocumentoDto {
   dataEmissao: string;
   dataVencimento: string;
   observacao?: string;
-  arquivoUrl?: string;
+  publicId?: string;
   caminhaoId?: number;
 }
 
@@ -46,5 +47,5 @@ export interface UpdateDocumentoDto {
   dataEmissao?: string;
   dataVencimento?: string;
   observacao?: string;
-  arquivoUrl?: string;
+  publicId?: string;
 }
