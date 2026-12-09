@@ -17,6 +17,10 @@ export class ScanService {
   ) {}
 
   async processarDocumento(file: any) {
+    if (!file) {
+      throw new BadRequestException('Nenhum arquivo enviado.');
+    }
+
     if (!file.buffer || file.buffer.length === 0) {
       throw new BadRequestException('Arquivo vazio não é permitido.');
     }
@@ -38,11 +42,18 @@ export class ScanService {
 
     const dadosExtraidos = await this.extrairDadosComOCR(file.buffer, mimetypeReal);
 
-   
-    const { publicId } = await this.cloudinaryService.uploadFile(
-      file.buffer,
-      file.originalname,
-    );
+    let publicId: string;
+    try {
+      const resultado = await this.cloudinaryService.uploadFile(
+        file.buffer,
+        file.originalname,
+      );
+      publicId = resultado.publicId;
+    } catch {
+      throw new BadRequestException(
+        'Não foi possível enviar o arquivo. Tente novamente.',
+      );
+    }
 
     const camposObrigatoriosFaltando: string[] = [];
     if (!dadosExtraidos.placa) camposObrigatoriosFaltando.push('placa');

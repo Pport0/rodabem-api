@@ -17,6 +17,11 @@ export class ScanDocumentoService {
   ) {}
 
   async processarDocumento(file: any) {
+    // ponto 2 — guarda arquivo ausente antes de qualquer acesso a file.buffer
+    if (!file) {
+      throw new BadRequestException('Nenhum arquivo enviado.');
+    }
+
     if (!file.buffer || file.buffer.length === 0) {
       throw new BadRequestException('Arquivo vazio não é permitido.');
     }
@@ -36,10 +41,18 @@ export class ScanDocumentoService {
       );
     }
 
-    const { publicId } = await this.cloudinaryService.uploadFile(
-      file.buffer,
-      file.originalname,
-    );
+    let publicId: string;
+    try {
+      const resultado = await this.cloudinaryService.uploadFile(
+        file.buffer,
+        file.originalname,
+      );
+      publicId = resultado.publicId;
+    } catch {
+      throw new BadRequestException(
+        'Não foi possível enviar o arquivo. Tente novamente.',
+      );
+    }
 
     const dadosExtraidos = await this.extrairDadosComOCR(file.buffer, mimetypeReal);
 
@@ -71,8 +84,6 @@ export class ScanDocumentoService {
     let worker;
 
     try {
-      console.log('Buffer size:', buffer.length);
-
       let imagePath: string;
 
       if (mimetype === 'application/pdf') {
@@ -91,8 +102,6 @@ export class ScanDocumentoService {
         imagePath = `${tempPath}.jpg`;
         fs.writeFileSync(imagePath, buffer);
       }
-
-      console.log('Imagem para OCR:', imagePath, '| Tamanho:', fs.statSync(imagePath).size);
 
       worker = await Tesseract.createWorker('por');
       const { data: { text } } = await worker.recognize(imagePath);

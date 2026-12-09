@@ -34,7 +34,7 @@ export class DocumentoController {
   }
 
   @Post('scan')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('documento'))
   scan(@UploadedFile() file: any) {
     return this.scanDocumentoService.processarDocumento(file);
   }
