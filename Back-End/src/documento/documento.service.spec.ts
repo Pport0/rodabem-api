@@ -8,6 +8,9 @@ describe('DocumentoService', () => {
   let service: DocumentoService;
 
   const prisma = {
+    user: {
+      findUnique: jest.fn(async () => ({ diasAlertaVencimento: 30 })),
+    },
     caminhao: {
       findUnique: jest.fn(),
     },
@@ -34,11 +37,7 @@ describe('DocumentoService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new DocumentoService(
-      prisma as any,
-      configService as any,
-      cloudinaryService as any,
-    );
+    service = new DocumentoService(prisma as any, cloudinaryService as any);
   });
 
   it('deve cadastrar documento com dados validos', async () => {
@@ -179,7 +178,11 @@ describe('DocumentoService', () => {
         dataVencimento: undefined,
       },
     });
-    expect(result).toEqual({ id: 9, observacao: 'Atualizado' });
+    expect(result).toEqual({
+      id: 9,
+      observacao: 'Atualizado',
+      possuiArquivo: false,
+    });
   });
 
   it('deve impedir exclusao de documento inexistente', async () => {

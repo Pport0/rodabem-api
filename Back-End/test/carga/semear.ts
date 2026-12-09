@@ -5,6 +5,7 @@ import { createHash, encrypt } from '../../src/common/utils/crypto.util';
 const prisma = new PrismaClient();
 
 export const SENHA_CARGA = 'senha123';
+const CHAVE_DE_CIFRA = process.env.CRYPTO_SECRET ?? 'chave-de-bancada-com-32-caracteres-ou-mais';
 const MARCA = '@carga.local';
 
 export function cpfValidoDe(indice: number): string {
@@ -77,7 +78,7 @@ async function semear(quantidade: number) {
         email: emailDe(i),
         telefone: telefoneDe(i),
         senhaHash,
-        cpfEncrypted: encrypt(cpf),
+        cpfEncrypted: encrypt(cpf, CHAVE_DE_CIFRA),
         cpfHash: createHash(cpf),
       });
     }

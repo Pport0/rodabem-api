@@ -88,11 +88,12 @@ describe('DocumentoController - endpoint de scan', () => {
   });
 
   it('o endpoint de scan exige autenticacao', () => {
-    const guards = Reflect.getMetadata(
+    const noMetodo = Reflect.getMetadata(
       '__guards__',
       DocumentoController.prototype.scan,
     );
+    const naClasse = Reflect.getMetadata('__guards__', DocumentoController);
 
-    expect(guards).toEqual([JwtAuthGuard]);
+    expect([...(noMetodo ?? []), ...(naClasse ?? [])]).toContain(JwtAuthGuard);
   });
 });

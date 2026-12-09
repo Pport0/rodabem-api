@@ -77,10 +77,9 @@ describe('ScanService', () => {
     worker.terminate.mockResolvedValue(undefined);
     ocrRetorna('');
     cloudinaryService.uploadFile.mockResolvedValue({
-      url: 'https://cdn/crlv.jpg',
       publicId: 'rodabem/crlv',
     });
-    service = new ScanService(configService as any, cloudinaryService as any);
+    service = new ScanService(cloudinaryService as any);
   });
 
   describe('validacao do arquivo', () => {
@@ -216,7 +215,7 @@ describe('ScanService', () => {
 
       const resultado = await service.processarDocumento(arquivo());
 
-      expect(resultado.arquivoUrl).toBe('https://cdn/crlv.jpg');
+      expect(resultado.publicId).toBe('rodabem/crlv');
     });
 
     it('deve remover o arquivo temporario mesmo quando o OCR falha', async () => {
@@ -231,11 +230,11 @@ describe('ScanService', () => {
 
   describe('envio para o cloudinary', () => {
 
-    it('deve devolver a url e o identificador publico recebidos', async () => {
+    it('deve devolver o identificador do arquivo, sem url publica', async () => {
       const resultado = await processarComTexto(textoCompleto);
 
-      expect(resultado.arquivoUrl).toBe('https://cdn/crlv.jpg');
       expect(resultado.publicId).toBe('rodabem/crlv');
+      expect(resultado).not.toHaveProperty('arquivoUrl');
     });
 
     it('deve propagar falha no envio do arquivo', async () => {
