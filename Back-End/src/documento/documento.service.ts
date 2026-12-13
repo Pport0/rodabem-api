@@ -105,8 +105,11 @@ export class DocumentoService {
   async getArquivoUrl(userId: number, id: number): Promise<string> {
     const doc = await this.prisma.documento.findUnique({ where: { id } });
 
-    if (!doc || doc.userId !== userId) {
+    if (!doc) {
       throw new NotFoundException('Documento nao encontrado');
+    }
+    if (doc.userId !== userId) {
+      throw new ForbiddenException('Acesso nao permitido');
     }
     if (!doc.publicId) {
       throw new NotFoundException('Este documento nao possui arquivo anexado');

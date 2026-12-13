@@ -207,6 +207,28 @@ describe('Isolamento entre usuarios (e2e)', () => {
     expect(doDono.body[0].nome).toBe('CRLV');
   });
 
+  it('nao deve entregar o arquivo do documento de outro usuario', async () => {
+    const dono = await registerAndLogin(app, '940001');
+    const intruso = await registerAndLogin(app, '940002');
+
+    const criado = await request(app.getHttpServer())
+      .post('/documentos')
+      .set('Authorization', `Bearer ${dono.token}`)
+      .send({
+        nome: 'CNH',
+        numero: '987654321',
+        dataEmissao: new Date(Date.now() - 365 * 86400000).toISOString(),
+        dataVencimento: new Date(Date.now() + 365 * 86400000).toISOString(),
+        publicId: 'rodabem/cnh-do-dono',
+      })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .get(`/documentos/${criado.body.documento.id}/arquivo`)
+      .set('Authorization', `Bearer ${intruso.token}`)
+      .expect(403);
+  });
+
   it('nao deve permitir apagar o documento de outro usuario', async () => {
     const dono = await registerAndLogin(app, '100024');
     const intruso = await registerAndLogin(app, '100025');

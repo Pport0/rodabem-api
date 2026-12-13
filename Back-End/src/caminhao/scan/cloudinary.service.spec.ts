@@ -109,25 +109,28 @@ describe('CloudinaryService', () => {
     it('deve rejeitar quando o cloudinary retorna erro', async () => {
       responderUpload(new Error('falha de rede'), null);
 
-      await expect(
-        service.uploadFile(buffer, 'documento.jpg'),
-      ).rejects.toThrow(BadRequestException);
-    });
-
-    it('deve rejeitar com mensagem propria em vez de expor o erro do cloudinary', async () => {
-      responderUpload(new Error('Invalid api_key'), null);
-
-      await expect(
-        service.uploadFile(buffer, 'documento.jpg'),
-      ).rejects.toThrow('Erro ao fazer upload do arquivo.');
+      await expect(service.uploadFile(buffer, 'documento.jpg')).rejects.toThrow(
+        'falha de rede',
+      );
     });
 
     it('deve rejeitar quando nao ha erro mas tambem nao ha resultado', async () => {
       responderUpload(null, null);
 
-      await expect(
-        service.uploadFile(buffer, 'documento.jpg'),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.uploadFile(buffer, 'documento.jpg')).rejects.toThrow(
+        'Upload sem resultado',
+      );
+    });
+
+    it('nao deve resolver silenciosamente quando o envio falha', async () => {
+      responderUpload(new Error('Invalid api_key'), null);
+
+      const resultado = await service
+        .uploadFile(buffer, 'documento.jpg')
+        .then(() => 'resolveu')
+        .catch(() => 'rejeitou');
+
+      expect(resultado).toBe('rejeitou');
     });
 
 

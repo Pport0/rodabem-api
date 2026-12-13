@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { DocumentoCard } from '../documentoCard';
@@ -120,5 +120,33 @@ describe('Cartao de documento - o que o motorista le', () => {
     await montar({ status: 'EXPIRADO' });
 
     expect(screen.getByText('REGISTRAR RENOVAÇÃO')).toBeTruthy();
+  });
+});
+
+describe('Cartao de documento - arquivo anexado', () => {
+  it('deve oferecer ver o arquivo quando o documento tem arquivo', async () => {
+    const abrir = jest.fn();
+
+    await render(
+      <DocumentoCard
+        documento={{ ...documentoBase, possuiArquivo: true } as never}
+        onViewFile={abrir}
+      />,
+    );
+
+    await fireEvent.press(screen.getByLabelText('Ver arquivo de CRLV 2026'));
+
+    expect(abrir).toHaveBeenCalled();
+  });
+
+  it('nao deve oferecer ver o arquivo quando o documento nao tem arquivo', async () => {
+    await render(
+      <DocumentoCard
+        documento={{ ...documentoBase, possuiArquivo: false } as never}
+        onViewFile={jest.fn()}
+      />,
+    );
+
+    expect(screen.queryByText('Ver arquivo')).toBeNull();
   });
 });

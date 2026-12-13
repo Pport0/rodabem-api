@@ -6,7 +6,7 @@ import React, { ReactNode } from 'react';
 
 import NovoDocumento from '../documentos/novo';
 import { getMeuCaminhao } from '@/services/caminhaoService';
-import { scanDocumento } from '@/services/documentoService';
+import { createDocumento, scanDocumento } from '@/services/documentoService';
 import { Toast } from '@/shared/ui/molecules/Toast';
 
 jest.mock('@/services/caminhaoService', () => ({ getMeuCaminhao: jest.fn() }));
@@ -59,7 +59,6 @@ const cameraDevolve = (asset: Record<string, unknown>) => {
 };
 
 const resultadoScan = (sobrescreve: Record<string, unknown> = {}) => ({
-  arquivoUrl: 'https://cdn/cnh.jpg',
   publicId: 'rodabem/cnh',
   dadosExtraidos: {
     nome: 'CNH',
@@ -321,5 +320,32 @@ describe('Scan do documento — contrato da RNE-06', () => {
       expect.any(String),
       expect.objectContaining({ type: 'error' }),
     );
+  });
+});
+
+describe('Scan do documento — arquivo enviado ao cadastro', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(getMeuCaminhao).mockResolvedValue(null);
+  });
+
+  it('deve mandar o identificador do arquivo escaneado, e nao uma url', async () => {
+    jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///cnh.jpg', name: 'cnh.jpg', mimeType: 'image/jpeg' }],
+    } as any);
+    jest.mocked(scanDocumento).mockResolvedValue(resultadoScan() as any);
+    jest.mocked(createDocumento).mockResolvedValue({ id: 1 } as any);
+
+    await montarTela();
+    await fireEvent.press(screen.getByText('PDF ou imagem'));
+    await waitFor(() => expect(scanDocumento).toHaveBeenCalled());
+
+    await fireEvent.press(screen.getByText('CADASTRAR DOCUMENTO'));
+
+    await waitFor(() => expect(createDocumento).toHaveBeenCalled());
+    const enviado = jest.mocked(createDocumento).mock.calls[0][0] as Record<string, unknown>;
+    expect(enviado.publicId).toBe('rodabem/cnh');
+    expect(enviado).not.toHaveProperty('arquivoUrl');
   });
 });

@@ -239,11 +239,11 @@ describe('ScanService', () => {
 
     it('deve propagar falha no envio do arquivo', async () => {
       cloudinaryService.uploadFile.mockRejectedValue(
-        new BadRequestException('Erro ao fazer upload do arquivo.'),
+        new BadRequestException('Não foi possível enviar o arquivo. Tente novamente.'),
       );
 
       await expect(processarComTexto(textoCompleto)).rejects.toThrow(
-        'Erro ao fazer upload do arquivo.',
+        'Não foi possível enviar o arquivo. Tente novamente.',
       );
     });
   });

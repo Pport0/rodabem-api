@@ -79,6 +79,13 @@ describe('ScanDocumentoService', () => {
   });
 
   describe('validacao do arquivo', () => {
+    it('deve recusar requisicao sem arquivo algum', async () => {
+      await expect(service.processarDocumento(undefined)).rejects.toThrow(
+        'Nenhum arquivo enviado.',
+      );
+      expect(cloudinaryService.uploadFile).not.toHaveBeenCalled();
+    });
+
     it.each([
       ['JPEG', CONTEUDO.jpeg],
       ['PNG', CONTEUDO.png],
@@ -160,11 +167,11 @@ describe('ScanDocumentoService', () => {
 
     it('nao deve executar o OCR quando o upload falha', async () => {
       cloudinaryService.uploadFile.mockRejectedValue(
-        new BadRequestException('Erro ao fazer upload do arquivo.'),
+        new BadRequestException('Não foi possível enviar o arquivo. Tente novamente.'),
       );
 
       await expect(processarComTexto(textoCompleto)).rejects.toThrow(
-        'Erro ao fazer upload do arquivo.',
+        'Não foi possível enviar o arquivo. Tente novamente.',
       );
       expect(Tesseract.createWorker).not.toHaveBeenCalled();
     });

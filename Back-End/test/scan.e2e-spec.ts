@@ -202,14 +202,6 @@ describe('Scan de documentos (e2e)', () => {
       expect(scanDocumento.processarDocumento).not.toHaveBeenCalled();
     });
 
-    it('deve recusar requisicao sem arquivo', async () => {
-      const resposta = await request(app.getHttpServer())
-        .post('/documentos/scan')
-        .set('Authorization', `Bearer ${token}`)
-        .expect(400);
-
-      expect(resposta.body.message).toBe('Nenhum arquivo enviado.');
-    });
 
     it('deve recusar arquivo enviado em campo diferente de documento', async () => {
       await request(app.getHttpServer())
@@ -285,4 +277,57 @@ describe('Scan de documentos (e2e)', () => {
         .expect(401);
     });
   });
+
+  describe('requisicao sem arquivo, contra o servico real', () => {
+    let appReal: INestApplication;
+
+    beforeAll(async () => {
+      const moduleFixture: TestingModule = await Test.createTestingModule({
+        imports: [AppModule],
+      })
+        .overrideProvider(getStorageToken())
+        .useValue(semLimiteDeRequisicoes)
+        .compile();
+
+      appReal = moduleFixture.createNestApplication();
+      appReal.useGlobalPipes(
+        new ValidationPipe({
+          whitelist: true,
+          forbidNonWhitelisted: true,
+          transform: true,
+          stopAtFirstError: true,
+        }),
+      );
+      await appReal.init();
+      await appReal.listen(0);
+
+    });
+
+    afterAll(async () => {
+      await appReal.close();
+    });
+
+    it('deve recusar requisicao sem arquivo no scan de documento', async () => {
+      const { token: tokenReal } = await registerAndLogin(appReal, '930001');
+
+      const resposta = await request(appReal.getHttpServer())
+        .post('/documentos/scan')
+        .set('Authorization', `Bearer ${tokenReal}`)
+        .expect(400);
+
+      expect(resposta.body.message).toBe('Nenhum arquivo enviado.');
+    });
+
+    it('deve recusar requisicao sem arquivo no scan de caminhao', async () => {
+      const { token: tokenReal } = await registerAndLogin(appReal, '930002');
+
+      const resposta = await request(appReal.getHttpServer())
+        .post('/caminhao/scan')
+        .set('Authorization', `Bearer ${tokenReal}`)
+        .expect(400);
+
+      expect(resposta.body.message).toBe('Nenhum arquivo enviado.');
+    });
+  });
+
 });

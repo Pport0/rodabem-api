@@ -34,22 +34,6 @@ describe('DocumentoController - endpoint de scan', () => {
     );
   });
 
-  it('deve recusar a requisicao quando nenhum arquivo e enviado', async () => {
-    await expect(controller.scan(undefined)).rejects.toThrow(
-      new BadRequestException('Nenhum arquivo enviado.'),
-    );
-  });
-
-  it('deve recusar a requisicao quando o arquivo vem nulo', async () => {
-    await expect(controller.scan(null)).rejects.toThrow(BadRequestException);
-  });
-
-  it('nao deve acionar o processamento quando falta o arquivo', async () => {
-    await expect(controller.scan(undefined)).rejects.toThrow(BadRequestException);
-
-    expect(scanService.processarDocumento).not.toHaveBeenCalled();
-  });
-
   it('deve repassar o arquivo recebido ao servico de scan', async () => {
     scanService.processarDocumento.mockResolvedValue(resultado);
     const enviado = arquivo();

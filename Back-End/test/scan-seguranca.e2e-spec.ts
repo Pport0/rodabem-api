@@ -204,13 +204,6 @@ describe('Scan - seguranca (e2e)', () => {
   });
 
   describe('forma da requisicao', () => {
-    it('deve recusar requisicao sem arquivo algum', async () => {
-      await request(app.getHttpServer())
-        .post('/documentos/scan')
-        .set('Authorization', `Bearer ${token}`)
-        .expect(400);
-    });
-
     it('deve ignorar arquivo enviado em campo diferente do esperado', async () => {
       await request(app.getHttpServer())
         .post('/documentos/scan')
