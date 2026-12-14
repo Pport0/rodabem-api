@@ -7,6 +7,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { HodometroScanService } from '../src/abastecimento/scan/hodometro-scan.service';
 import {
   clearDatabase,
+  configurarComoProducao,
   registerAndLogin,
   semLimiteDeRequisicoes,
 } from './e2e.utils';
@@ -37,14 +38,7 @@ describe('Scan de hodometro (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        stopAtFirstError: true,
-      }),
-    );
+    configurarComoProducao(app);
     await app.init();
     await app.listen(0);
 

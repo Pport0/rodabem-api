@@ -149,7 +149,7 @@ export default function NovoAbastecimento() {
     },
     onError: (error: any) => {
       const message =
-        error?.response?.data?.message || "Nao foi possivel salvar o abastecimento.";
+        error?.response?.data?.message || "Não foi possível salvar o abastecimento.";
       Toast.show(Array.isArray(message) ? message[0] : message, {
         type: "error",
         backgroundColor: "#E53E3E",
@@ -163,7 +163,7 @@ export default function NovoAbastecimento() {
     const litros = parsePtBrNumber(totalLitros);
     const km = Number(quilometragem);
 
-    if (!preco || preco <= 0) nextErrors.precoPorLitro = "Informe um preco por litro valido.";
+    if (!preco || preco <= 0) nextErrors.precoPorLitro = "Informe um preço por litro válido.";
     if (!litros || litros <= 0) nextErrors.totalLitros = "Informe a quantidade de litros.";
     if (!quilometragem.trim() || Number.isNaN(km) || km < 0) {
       nextErrors.quilometragem = "Informe a quilometragem atual.";
@@ -192,7 +192,7 @@ export default function NovoAbastecimento() {
       setScanMessage(`${result.mensagem} | Confianca: ${result.confianca.toUpperCase()}`);
     } catch (error: any) {
       const message =
-        error?.response?.data?.message || "Nao foi possivel ler o hodometro. Digite a quilometragem.";
+        error?.response?.data?.message || "Não foi possível ler o hodômetro. Digite a quilometragem.";
       Toast.show(Array.isArray(message) ? message[0] : message, {
         type: "error",
         backgroundColor: "#E53E3E",
@@ -233,7 +233,7 @@ export default function NovoAbastecimento() {
           <>
             <View style={styles.divider} />
 
-            <ScaledText style={[styles.groupLabel, { color: primaryColor }]}>TIPO DE COMBUSTIVEL</ScaledText>
+            <ScaledText style={[styles.groupLabel, { color: primaryColor }]}>TIPO DE COMBUSTÍVEL</ScaledText>
             <View style={styles.chipsRow}>
               {fuelOptions.map((option) => {
                 const active = option.value === tipoCombustivel;
@@ -256,7 +256,7 @@ export default function NovoAbastecimento() {
             </View>
 
             <View style={styles.fieldContainer}>
-              <ScaledText style={styles.label}>PRECO POR LITRO *</ScaledText>
+              <ScaledText style={styles.label}>PREÇO POR LITRO *</ScaledText>
               <Input
                 placeholder="Ex: 6,39"
                 value={precoPorLitro}
@@ -316,7 +316,7 @@ export default function NovoAbastecimento() {
               <ScaledText style={[styles.previewValue, { color: primaryColor }]}>
                 {totalPreview
                   ? totalPreview.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
-                  : "Preencha preco e litros"}
+                  : "Preencha preço e litros"}
               </ScaledText>
             </View>
 
@@ -386,9 +386,9 @@ export default function NovoAbastecimento() {
             </View>
 
             <View style={styles.fieldContainer}>
-              <ScaledText style={styles.label}>OBSERVACAO</ScaledText>
+              <ScaledText style={styles.label}>OBSERVAÇÃO</ScaledText>
               <Input
-                placeholder="Informacoes adicionais"
+                placeholder="Informações adicionais"
                 value={observacao}
                 onChangeText={setObservacao}
                 multiline
@@ -410,7 +410,7 @@ export default function NovoAbastecimento() {
                 <ActivityIndicator color="#fff" />
               ) : (
                 <ScaledText style={styles.submitButtonText}>
-                  {isEditing ? "SALVAR ALTERACOES" : "CADASTRAR ABASTECIMENTO"}
+                  {isEditing ? "SALVAR ALTERAÇÕES" : "CADASTRAR ABASTECIMENTO"}
                 </ScaledText>
               )}
             </TouchableOpacity>

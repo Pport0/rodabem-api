@@ -13,6 +13,9 @@ import {
 import { UpdateLancamentoDto } from './dto/update-lancamento.dto';
 import { RelatorioQueryDto } from './dto/relatorio-query.dto';
 
+const formatarNumero = (valor: number) =>
+  valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 @Injectable()
 export class LancamentosService {
   constructor(private readonly prisma: PrismaService) {}
@@ -191,7 +194,9 @@ export class LancamentosService {
         tipo:      'DESPESA' as const,
         categoria: 'COMBUSTIVEL' as const,
         valor:     Number(a.valorTotal),
-        descricao: `${a.totalLitros}L — R$ ${Number(a.precoPorLitro).toFixed(3)}/L`,
+        descricao: `${formatarNumero(Number(a.totalLitros))}L — R$ ${formatarNumero(
+          Number(a.precoPorLitro),
+        )}/L`,
         data:      a.dataAbastecimento,
         origem:    'abastecimento' as const,
       })),

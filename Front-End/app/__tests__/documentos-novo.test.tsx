@@ -74,9 +74,9 @@ jest.mock('@/components/dateField', () => {
 });
 
 const CAMPO_NOME = 'Ex: CRLV, CNH, Seguro';
-const CAMPO_NUMERO = 'Numero do documento';
-const CAMPO_OBSERVACAO = 'Observacoes adicionais (opcional)';
-const EMISSAO = 'escolher:DATA DE EMISSAO *';
+const CAMPO_NUMERO = 'Número do documento';
+const CAMPO_OBSERVAÇÃO = 'Observações adicionais (opcional)';
+const EMISSAO = 'escolher:DATA DE EMISSÃO *';
 const VENCIMENTO = 'escolher:DATA DE VENCIMENTO *';
 
 const montarTela = async (caminhao: unknown = null) => {
@@ -109,7 +109,7 @@ const VENCIMENTO_PADRAO = '2027-03-10T12:00:00.000Z';
 beforeEach(() => {
   for (const chave of Object.keys(mockParametrosDaRota)) delete mockParametrosDaRota[chave];
   jest.mocked(createDocumento).mockResolvedValue({ id: 1 } as never);
-  mockDatas['DATA DE EMISSAO *'] = EMISSAO_PADRAO;
+  mockDatas['DATA DE EMISSÃO *'] = EMISSAO_PADRAO;
   mockDatas['DATA DE VENCIMENTO *'] = VENCIMENTO_PADRAO;
 });
 
@@ -120,11 +120,11 @@ describe('Cadastro de documento - validacao', () => {
     await cadastrar();
 
     await waitFor(() =>
-      expect(screen.getByText('Nome do documento e obrigatorio')).toBeTruthy(),
+      expect(screen.getByText('Nome do documento é obrigatório')).toBeTruthy(),
     );
-    expect(screen.getByText('Numero e obrigatorio')).toBeTruthy();
-    expect(screen.getByText('Data de emissao obrigatoria')).toBeTruthy();
-    expect(screen.getByText('Data de vencimento obrigatoria')).toBeTruthy();
+    expect(screen.getByText('Número é obrigatório')).toBeTruthy();
+    expect(screen.getByText('Data de emissão obrigatória')).toBeTruthy();
+    expect(screen.getByText('Data de vencimento obrigatória')).toBeTruthy();
     expect(createDocumento).not.toHaveBeenCalled();
   });
 
@@ -137,7 +137,7 @@ describe('Cadastro de documento - validacao', () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText('A data de vencimento nao pode ser anterior a emissao'),
+        screen.getByText('A data de vencimento não pode ser anterior à emissão'),
       ).toBeTruthy(),
     );
     expect(createDocumento).not.toHaveBeenCalled();
@@ -150,7 +150,7 @@ describe('Cadastro de documento - envio', () => {
 
     await preencherObrigatorios();
     await fireEvent.changeText(
-      screen.getByPlaceholderText(CAMPO_OBSERVACAO),
+      screen.getByPlaceholderText(CAMPO_OBSERVAÇÃO),
       '  copia digital  ',
     );
     await cadastrar();
@@ -263,7 +263,7 @@ describe('Cadastro de documento - vinculo com o caminhao', () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText('Este documento sera vinculado ao caminhão selecionado.'),
+        screen.getByText('Este documento será vinculado ao caminhão selecionado.'),
       ).toBeTruthy(),
     );
   });

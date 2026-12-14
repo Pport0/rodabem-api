@@ -88,7 +88,7 @@ export default function AbastecimentosScreen() {
       });
     },
     onError: () => {
-      Toast.show("Nao foi possivel excluir o abastecimento.", {
+      Toast.show("Não foi possível excluir o abastecimento.", {
         type: "error",
         backgroundColor: "#E53E3E",
       });
@@ -236,7 +236,7 @@ export default function AbastecimentosScreen() {
                 <ScaledText style={styles.infoText}>{item.totalLitros.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} L</ScaledText>
               </View>
               <View style={styles.infoPill}>
-                <ScaledText style={styles.infoLabel}>Preco/L</ScaledText>
+                <ScaledText style={styles.infoLabel}>Preço/L</ScaledText>
                 <ScaledText style={styles.infoText}>{formatCurrency(item.precoPorLitro)}</ScaledText>
               </View>
             </View>

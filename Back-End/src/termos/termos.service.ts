@@ -48,6 +48,11 @@ export class TermosService {
    * Usado pelo middleware e pelo GET /users/me.
    */
   async termoPendente(userId: number): Promise<boolean> {
+    // Token de conta excluida nao tem aceite porque nao tem dono. Exigir aceite dele mandaria o
+    // aplicativo para a tela do termo; quem responde por token sem usuario e o guard, com 401.
+    const existe = await this.prisma.user.count({ where: { id: userId } });
+    if (existe === 0) return false;
+
     const vigente = await this.prisma.termoUso.findFirst({
       where: { ativo: true },
       select: { id: true },

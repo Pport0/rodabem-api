@@ -23,16 +23,16 @@ export function validateCaminhao({
   const numeroEixosValue = Number(numeroEixos);
 
   if (!placa.trim() || placa.replace(/[^A-Z0-9]/g, "").length < 7) {
-    errors.placa = "Placa invalida (ex: ABC1234 ou ABC1D23)";
+    errors.placa = "Placa inválida (ex: ABC1234 ou ABC1D23)";
   }
-  if (!modelo.trim()) errors.modelo = "Modelo e obrigatorio";
+  if (!modelo.trim()) errors.modelo = "Modelo é obrigatório";
   if (!renavam.trim() || renavam.replace(/\D/g, "").length < 9) {
-    errors.renavam = "RENAVAM invalido";
+    errors.renavam = "RENAVAM inválido";
   }
-  if (!numeroEixos.trim()) {
-    errors.numeroEixos = "Numero de eixos e obrigatorio";
-  } else if (!Number.isInteger(numeroEixosValue) || numeroEixosValue < 2) {
-    errors.numeroEixos = "Informe um numero de eixos valido";
+  if (numeroEixos.trim()) {
+    if (!Number.isInteger(numeroEixosValue) || numeroEixosValue < 2 || numeroEixosValue > 20) {
+      errors.numeroEixos = "Informe um número de eixos entre 2 e 20";
+    }
   }
 
   return errors;

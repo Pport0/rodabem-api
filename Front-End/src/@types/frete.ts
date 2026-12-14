@@ -3,8 +3,14 @@ export type TipoCarga =
   | "GRANEL_SOLIDO"
   | "GRANEL_LIQUIDO"
   | "FRIGORIFICADA"
-  | "PERIGOSA"
-  | "CONTEINER";
+  | "CONTEINER"
+  | "NEOGRANEL"
+  | "GRANEL_PRESSURIZADO"
+  | "PERIGOSA_GERAL"
+  | "PERIGOSA_CONTEINERIZADA"
+  | "PERIGOSA_FRIGORIFICADA"
+  | "PERIGOSA_GRANEL_LIQUIDO"
+  | "PERIGOSA_GRANEL_SOLIDO";
 
 export type ComposicaoVeicular = "COM_CARRETA" | "SEM_CARRETA";
 
@@ -47,6 +53,7 @@ export interface SimulacaoFreteResponse {
     vigenteDesde: string;
   };
   aviso: string | null;
+  avisos?: string[];
 }
 
 export interface HistoricoFreteItem {

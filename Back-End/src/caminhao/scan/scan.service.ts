@@ -16,7 +16,7 @@ export class ScanService {
     private cloudinaryService: CloudinaryService,
   ) {}
 
-  async processarDocumento(file: any) {
+  async processarDocumento(userId: number, file: any) {
     if (!file) {
       throw new BadRequestException('Nenhum arquivo enviado.');
     }
@@ -47,6 +47,7 @@ export class ScanService {
       const resultado = await this.cloudinaryService.uploadFile(
         file.buffer,
         file.originalname,
+        userId,
       );
       publicId = resultado.publicId;
     } catch {
@@ -81,11 +82,9 @@ export class ScanService {
     const tempPath = path.join(os.tmpdir(), `ocr-caminhao-${Date.now()}`);
     let worker;
 
+    let imagePath: string | null = null;
+
     try {
-      console.log('Buffer size:', buffer.length);
-
-      let imagePath: string;
-
       if (mimetype === 'application/pdf') {
         const convert = fromBuffer(buffer, {
           density: 200,
@@ -103,15 +102,11 @@ export class ScanService {
         fs.writeFileSync(imagePath, buffer);
       }
 
-      console.log('Imagem para OCR:', imagePath, '| Tamanho:', fs.statSync(imagePath).size);
-
       worker = await Tesseract.createWorker('por');
       const { data: { text } } = await worker.recognize(imagePath);
       await worker.terminate();
 
       if (!text) return this.camposVazios();
-
-      console.log('Texto extraído pelo OCR (caminhão):\n', text);
 
       return this.interpretarTextoCaminhao(text);
     } catch (error: any) {
@@ -119,7 +114,15 @@ export class ScanService {
       if (worker) await worker.terminate().catch(() => {});
       return this.camposVazios();
     } finally {
-      if (fs.existsSync(`${tempPath}.jpg`)) fs.unlinkSync(`${tempPath}.jpg`);
+      for (const caminho of [imagePath, `${tempPath}.jpg`]) {
+        if (caminho && fs.existsSync(caminho)) {
+          try {
+            fs.unlinkSync(caminho);
+          } catch {
+            // arquivo temporario ja removido
+          }
+        }
+      }
     }
   }
 

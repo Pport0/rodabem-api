@@ -23,6 +23,10 @@ describe('CloudinaryService', () => {
     get: jest.fn((chave: string) => `valor-${chave}`),
   };
 
+  const prisma = {
+    arquivoEnviado: { create: jest.fn(), deleteMany: jest.fn() },
+  };
+
   const buffer = Buffer.from('conteudo-do-arquivo');
 
   const responderUpload = (erro: unknown, resultado: unknown) => {
@@ -44,7 +48,7 @@ describe('CloudinaryService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new CloudinaryService(configService as any);
+    service = new CloudinaryService(configService as any, prisma as any);
   });
 
   describe('configuracao', () => {
@@ -65,7 +69,8 @@ describe('CloudinaryService', () => {
         public_id: 'rodabem/arquivo',
       });
 
-      await expect(service.uploadFile(buffer, 'documento.jpg')).resolves.toEqual({
+      await expect(service
+        .uploadFile(buffer, 'documento.jpg', 7)).resolves.toEqual({
         publicId: 'rodabem/arquivo',
       });
     });
@@ -73,7 +78,8 @@ describe('CloudinaryService', () => {
     it('deve enviar o arquivo como restrito, e nao como publico', async () => {
       responderUpload(null, { secure_url: 'u', public_id: 'p' });
 
-      await service.uploadFile(buffer, 'documento.jpg');
+      await service
+        .uploadFile(buffer, 'documento.jpg', 7);
 
       expect(opcoesDoUpload().type).toBe('authenticated');
     });
@@ -89,7 +95,8 @@ describe('CloudinaryService', () => {
           }),
         })) as any);
 
-      await service.uploadFile(buffer, 'documento.jpg');
+      await service
+        .uploadFile(buffer, 'documento.jpg', 7);
 
       expect(end).toHaveBeenCalledWith(buffer);
     });
@@ -98,10 +105,43 @@ describe('CloudinaryService', () => {
 
 
 
+    it('deve registrar quem enviou o arquivo', async () => {
+      responderUpload(null, { secure_url: 'u', public_id: 'rodabem/enviado' });
+
+      await service.uploadFile(buffer, 'documento.jpg', 7);
+
+      expect(prisma.arquivoEnviado.create).toHaveBeenCalledWith({
+        data: { publicId: 'rodabem/enviado', userId: 7 },
+      });
+    });
+
+    it('nao deve deixar arquivo sem dono quando o registro falha', async () => {
+      responderUpload(null, { secure_url: 'u', public_id: 'rodabem/enviado' });
+      prisma.arquivoEnviado.create.mockRejectedValueOnce(new Error('banco fora'));
+
+      await expect(service.uploadFile(buffer, 'documento.jpg', 7)).rejects.toThrow(
+        'banco fora',
+      );
+
+      expect(cloudinary.uploader.destroy).toHaveBeenCalledWith(
+        'rodabem/enviado',
+        expect.objectContaining({ type: 'authenticated' }),
+      );
+    });
+
+    it('nao deve levar o nome do arquivo do usuario para o caminho guardado', async () => {
+      responderUpload(null, { secure_url: 'u', public_id: 'p' });
+
+      await service.uploadFile(buffer, 'cnh-joao-silva.jpg', 7);
+
+      expect(opcoesDoUpload().public_id).not.toContain('cnh-joao-silva');
+    });
+
     it('deve definir um timeout para o envio', async () => {
       responderUpload(null, { secure_url: 'u', public_id: 'p' });
 
-      await service.uploadFile(buffer, 'documento.jpg');
+      await service
+        .uploadFile(buffer, 'documento.jpg', 7);
 
       expect(opcoesDoUpload().timeout).toBe(120000);
     });
@@ -109,7 +149,8 @@ describe('CloudinaryService', () => {
     it('deve rejeitar quando o cloudinary retorna erro', async () => {
       responderUpload(new Error('falha de rede'), null);
 
-      await expect(service.uploadFile(buffer, 'documento.jpg')).rejects.toThrow(
+      await expect(service
+        .uploadFile(buffer, 'documento.jpg', 7)).rejects.toThrow(
         'falha de rede',
       );
     });
@@ -117,7 +158,8 @@ describe('CloudinaryService', () => {
     it('deve rejeitar quando nao ha erro mas tambem nao ha resultado', async () => {
       responderUpload(null, null);
 
-      await expect(service.uploadFile(buffer, 'documento.jpg')).rejects.toThrow(
+      await expect(service
+        .uploadFile(buffer, 'documento.jpg', 7)).rejects.toThrow(
         'Upload sem resultado',
       );
     });
@@ -126,7 +168,7 @@ describe('CloudinaryService', () => {
       responderUpload(new Error('Invalid api_key'), null);
 
       const resultado = await service
-        .uploadFile(buffer, 'documento.jpg')
+        .uploadFile(buffer, 'documento.jpg', 7)
         .then(() => 'resolveu')
         .catch(() => 'rejeitou');
 

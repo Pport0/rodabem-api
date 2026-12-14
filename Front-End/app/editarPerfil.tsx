@@ -12,6 +12,7 @@ import { PerfilFormErrors, validatePerfil } from "@/utils/userValidation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
+import { avisarUsuarioAtualizado } from "@/hooks/useUser";
 import { useEffect, useRef, useState } from "react";
 import { Dimensions, ScrollView, StyleSheet, Text, useColorScheme, View } from "react-native";
 
@@ -82,6 +83,7 @@ export default function EditarPerfil() {
       queryClient.setQueryData<User | null>(["perfil"], (anterior) => (anterior ? { ...anterior, ...dados } : anterior));
       // Home, menu e cabecalho leem o usuario do armazenamento seguro.
       await SecureStore.setItemAsync(CHAVE_USUARIO, JSON.stringify({ ...user, ...dados }));
+      avisarUsuarioAtualizado();
       show("Dados atualizados com sucesso", { type: "success", backgroundColor: "#10B981" });
       router.back();
     },

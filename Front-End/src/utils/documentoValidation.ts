@@ -21,15 +21,15 @@ export function validateDocumento({
 }: DocumentoFormValues): DocumentoFormErrors {
   const errors: DocumentoFormErrors = {};
 
-  if (!nome.trim()) errors.nome = "Nome do documento e obrigatorio";
-  if (!numero.trim()) errors.numero = "Numero e obrigatorio";
-  if (!dataEmissao) errors.dataEmissao = "Data de emissao obrigatoria";
+  if (!nome.trim()) errors.nome = "Nome do documento é obrigatório";
+  if (!numero.trim()) errors.numero = "Número é obrigatório";
+  if (!dataEmissao) errors.dataEmissao = "Data de emissão obrigatória";
   if (!dataVencimento) {
-    errors.dataVencimento = "Data de vencimento obrigatoria";
+    errors.dataVencimento = "Data de vencimento obrigatória";
   }
   if (dataEmissao && dataVencimento && dataVencimento < dataEmissao) {
     errors.dataVencimento =
-      "A data de vencimento nao pode ser anterior a emissao";
+      "A data de vencimento não pode ser anterior à emissão";
   }
 
   return errors;

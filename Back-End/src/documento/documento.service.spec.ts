@@ -14,6 +14,9 @@ describe('DocumentoService', () => {
     caminhao: {
       findUnique: jest.fn(),
     },
+    arquivoEnviado: {
+      findUnique: jest.fn(async () => null),
+    },
     documento: {
       create: jest.fn(),
       findMany: jest.fn(),
@@ -129,6 +132,96 @@ describe('DocumentoService', () => {
     expect(prisma.documento.findMany).toHaveBeenCalledWith({
       where: { userId },
     });
+  });
+
+  it('deve recusar cadastro que aponta para arquivo enviado por outro usuario', async () => {
+    prisma.arquivoEnviado.findUnique.mockResolvedValue({
+      publicId: 'rodabem/arquivo-alheio',
+      userId: 99,
+    });
+
+    await expect(
+      service.create(userId, {
+        nome: 'CNH',
+        numero: 'MOT-002',
+        dataEmissao: '2026-01-01',
+        dataVencimento: '2026-12-31',
+        publicId: 'rodabem/arquivo-alheio',
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    expect(prisma.documento.create).not.toHaveBeenCalled();
+  });
+
+  it('deve recusar cadastro com arquivo que ninguem enviou', async () => {
+    prisma.arquivoEnviado.findUnique.mockResolvedValue(null);
+
+    await expect(
+      service.create(userId, {
+        nome: 'CNH',
+        numero: 'MOT-003',
+        dataEmissao: '2026-01-01',
+        dataVencimento: '2026-12-31',
+        publicId: 'rodabem/chutado',
+      }),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('deve aceitar cadastro com arquivo enviado pelo proprio usuario', async () => {
+    prisma.arquivoEnviado.findUnique.mockResolvedValue({
+      publicId: 'rodabem/meu-arquivo',
+      userId,
+    });
+    prisma.documento.create.mockResolvedValue({ id: 5, userId });
+
+    const result = await service.create(userId, {
+      nome: 'CNH',
+      numero: 'MOT-004',
+      dataEmissao: '2026-01-01',
+      dataVencimento: '2026-12-31',
+      publicId: 'rodabem/meu-arquivo',
+    });
+
+    expect(result.message).toBe('Documento cadastrado com sucesso');
+  });
+
+  it('deve recusar troca do arquivo por um enviado por outro usuario', async () => {
+    prisma.documento.findUnique.mockResolvedValue({
+      id: 9,
+      userId,
+      publicId: 'rodabem/meu-arquivo',
+      dataEmissao: new Date('2026-01-01'),
+      dataVencimento: new Date('2026-12-31'),
+    });
+    prisma.arquivoEnviado.findUnique.mockResolvedValue({
+      publicId: 'rodabem/arquivo-alheio',
+      userId: 99,
+    });
+
+    await expect(
+      service.update(userId, 9, { publicId: 'rodabem/arquivo-alheio' }),
+    ).rejects.toThrow(ForbiddenException);
+
+    expect(prisma.documento.update).not.toHaveBeenCalled();
+  });
+
+  it('deve apagar do armazenamento o arquivo substituido na edicao', async () => {
+    prisma.documento.findUnique.mockResolvedValue({
+      id: 9,
+      userId,
+      publicId: 'rodabem/arquivo-antigo',
+      dataEmissao: new Date('2026-01-01'),
+      dataVencimento: new Date('2026-12-31'),
+    });
+    prisma.arquivoEnviado.findUnique.mockResolvedValue({
+      publicId: 'rodabem/arquivo-novo',
+      userId,
+    });
+    prisma.documento.update.mockResolvedValue({ id: 9, userId });
+
+    await service.update(userId, 9, { publicId: 'rodabem/arquivo-novo' });
+
+    expect(cloudinaryService.deleteFile).toHaveBeenCalledWith('rodabem/arquivo-antigo');
   });
 
   it('deve recusar a edicao de documento inexistente', async () => {

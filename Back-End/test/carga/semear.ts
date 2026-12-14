@@ -104,6 +104,33 @@ async function semear(quantidade: number) {
   );
 }
 
+// Usuario de carga nasce direto no banco, sem passar pelo cadastro, entao nao tem aceite do termo.
+// Sem isso o middleware responde 403 TERMO_PENDENTE em quase toda rota e a rodada mede o bloqueio,
+// nao o sistema. Quem se cadastra pela API aceita na mesma transacao do cadastro.
+async function registrarAceites() {
+  const termo = await prisma.termoUso.findFirst({ where: { ativo: true }, select: { id: true } });
+
+  if (!termo) {
+    throw new Error(
+      'nenhum termo de uso ativo no banco. Rode antes: npx ts-node prisma/seed.ts',
+    );
+  }
+
+  const semAceite = await prisma.user.findMany({
+    where: { email: { endsWith: MARCA }, aceitesTermo: { none: { termoId: termo.id } } },
+    select: { id: true },
+  });
+
+  if (semAceite.length === 0) return;
+
+  await prisma.aceiteTermo.createMany({
+    data: semAceite.map((u) => ({ userId: u.id, termoId: termo.id, ip: '127.0.0.1' })),
+    skipDuplicates: true,
+  });
+
+  console.log(`aceites registrados: ${semAceite.length}`);
+}
+
 async function main() {
   const argumento = process.argv[2] ?? '5000';
 
@@ -119,6 +146,7 @@ async function main() {
   }
 
   await semear(quantidade);
+  await registrarAceites();
 }
 
 main()

@@ -18,7 +18,7 @@ name: recuperacao de senha - confirma o envio sem revelar se a conta existe
 - extendedWaitUntil:
     visible: "Se este e-mail estiver cadastrado, você receberá as instruções em breve."
     timeout: 30000
-- assertVisible: "O link e o código valem por 30 minutos. Confira também a caixa de spam."
+- assertVisible: "O código vale por 30 minutos. Confira também a caixa de spam."
 - assertVisible: "ENVIAR NOVAMENTE"
 - tapOn: "JÁ TENHO O CÓDIGO"
 - extendedWaitUntil:

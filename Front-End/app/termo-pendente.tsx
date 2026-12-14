@@ -43,7 +43,7 @@ export default function TermoPendente() {
         <QueryErrorState message="Não foi possível carregar o termo vigente." onRetry={() => { void termoQuery.refetch(); }} />
       ) : termoQuery.data ? (
         <>
-          <ScaledText style={styles.meta}>Termo de Uso e Isenção de Responsabilidade · versão {termoQuery.data.versao}</ScaledText>
+          <ScaledText style={styles.meta}>Termo de Uso, Responsabilidade e Política de Privacidade · versão {termoQuery.data.versao}</ScaledText>
           <ScaledText style={styles.meta}>Publicado em {formatDate(termoQuery.data.publicadoEm)}</ScaledText>
           <ScrollView style={styles.termScroll} contentContainerStyle={styles.termContent}>
             <ScaledText style={styles.termText}>{termoQuery.data.conteudo}</ScaledText>
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   meta: { color: "#6b7280", fontSize: 13 },
   termScroll: { flex: 1, backgroundColor: "#fff", borderRadius: 16 },
   termContent: { padding: 18 },
-  termText: { color: "#333", fontSize: 15, lineHeight: 23 },
+  termText: { color: "#333", fontSize: 13, lineHeight: 20 },
   loading: { flex: 1 },
   acceptButton: { minHeight: 54, backgroundColor: "#248b61", borderRadius: 13, alignItems: "center", justifyContent: "center" },
   acceptText: { color: "#fff", fontWeight: "700", letterSpacing: 0.5 },

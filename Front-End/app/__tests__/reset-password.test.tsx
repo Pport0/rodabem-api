@@ -19,11 +19,13 @@ jest.mock('@/shared/ui/molecules/Toast', () => ({
 }));
 
 const PLACEHOLDER = {
+  email: 'Digite o e-mail da sua conta',
   codigo: 'Cole aqui o código do e-mail',
   senha: 'Digite a nova senha',
   confirmar: 'Confirme a nova senha',
 };
 const TOKEN = '3f1c2b9e-8a7d-4c6b-9e5f-1a2b3c4d5e6f';
+const EMAIL = 'gabriel@example.com';
 const SUCESSO = 'Senha redefinida com sucesso. Faça login novamente.';
 
 const erroDaApi = (message: string) =>
@@ -31,7 +33,7 @@ const erroDaApi = (message: string) =>
     response: { status: 400, data: { message } },
   });
 
-const montarTela = async (params: { token?: string } = {}) => {
+const montarTela = async (params: { token?: string; codigo?: string; email?: string } = {}) => {
   jest.mocked(useLocalSearchParams).mockReturnValue(params as never);
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false, gcTime: 0 } },
@@ -42,7 +44,8 @@ const montarTela = async (params: { token?: string } = {}) => {
   await render(<ResetPassword />, { wrapper });
 };
 
-const preencher = async ({ codigo, senha = '123456', confirmar = senha }: { codigo?: string; senha?: string; confirmar?: string }) => {
+const preencher = async ({ codigo, email = EMAIL, senha = '123456', confirmar = senha }: { codigo?: string; email?: string; senha?: string; confirmar?: string }) => {
+  await fireEvent.changeText(screen.getByPlaceholderText(PLACEHOLDER.email), email);
   if (codigo !== undefined) await fireEvent.changeText(screen.getByPlaceholderText(PLACEHOLDER.codigo), codigo);
   await fireEvent.changeText(screen.getByPlaceholderText(PLACEHOLDER.senha), senha);
   await fireEvent.changeText(screen.getByPlaceholderText(PLACEHOLDER.confirmar), confirmar);
@@ -67,17 +70,17 @@ describe('Redefinir senha - codigo', () => {
     await preencher({ codigo: `  ${TOKEN}  ` });
     await redefinir();
 
-    await waitFor(() => expect(resetPassword).toHaveBeenCalledWith(TOKEN, '123456'));
+    await waitFor(() => expect(resetPassword).toHaveBeenCalledWith(EMAIL, TOKEN, '123456'));
   });
 
   it('deve aceitar o link inteiro colado no lugar do codigo', async () => {
     jest.mocked(resetPassword).mockResolvedValue({ message: SUCESSO });
     await montarTela();
 
-    await preencher({ codigo: `rodabem://reset-password?token=${TOKEN}` });
+    await preencher({ codigo: `rodabem://reset-password?codigo=${TOKEN}` });
     await redefinir();
 
-    await waitFor(() => expect(resetPassword).toHaveBeenCalledWith(TOKEN, '123456'));
+    await waitFor(() => expect(resetPassword).toHaveBeenCalledWith(EMAIL, TOKEN, '123456'));
   });
 
   it('deve exigir o codigo', async () => {
@@ -101,7 +104,7 @@ describe('Redefinir senha - nova senha', () => {
     await preencher({ senha: 'nova123' });
     await redefinir();
 
-    await waitFor(() => expect(resetPassword).toHaveBeenCalledWith(TOKEN, 'nova123'));
+    await waitFor(() => expect(resetPassword).toHaveBeenCalledWith(EMAIL, TOKEN, 'nova123'));
   });
 
   it('deve recusar senha com menos de 6 caracteres', async () => {
@@ -138,7 +141,7 @@ describe('Redefinir senha - resultado', () => {
   });
 
   it('deve explicar o codigo invalido e oferecer pedir novo e-mail', async () => {
-    jest.mocked(resetPassword).mockRejectedValue(erroDaApi('Token inválido ou expirado.'));
+    jest.mocked(resetPassword).mockRejectedValue(erroDaApi('Código inválido ou expirado.'));
     await montarTela({ token: TOKEN });
 
     await preencher({});

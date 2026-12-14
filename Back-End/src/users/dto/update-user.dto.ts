@@ -16,10 +16,6 @@ export class UpdateUserDto {
   telefone?: string;
 
   @IsOptional()
-  @IsString()
-  avatarUrl?: string;
-
-  @IsOptional()
   @IsInt()
   @IsIn(DIAS_PERMITIDOS, {
     message: `diasAlertaVencimento deve ser um dos valores: ${DIAS_PERMITIDOS.join(', ')}.`,

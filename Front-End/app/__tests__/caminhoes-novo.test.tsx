@@ -87,7 +87,7 @@ const preencherObrigatorios = async (
   await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_EIXOS), eixos);
 };
 
-const enviar = async (rotulo = 'CADASTRAR CAMINHAO') =>
+const enviar = async (rotulo = 'CADASTRAR CAMINHÃO') =>
   fireEvent.press(screen.getByText(rotulo));
 
 beforeEach(() => {
@@ -100,12 +100,12 @@ describe('Caminhao - modo cadastro', () => {
   it('deve oferecer o cadastro quando o usuario ainda nao tem caminhao', async () => {
     await montarTela(null);
 
-    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy());
   });
 
   it('deve enviar os dados normalizados no cadastro', async () => {
     await montarTela(null);
-    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy());
 
     await preencherObrigatorios(' abc1d23 ', '  FH 540  ', '123.456.789-01', '6');
     await enviar();
@@ -122,14 +122,14 @@ describe('Caminhao - modo cadastro', () => {
 
   it('deve voltar para a tela anterior quando o cadastro da certo', async () => {
     await montarTela(null);
-    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy());
 
     await preencherObrigatorios();
     await enviar();
 
     await waitFor(() => expect(router.back).toHaveBeenCalled());
     expect(Toast.show).toHaveBeenCalledWith(
-      'Caminhao cadastrado com sucesso',
+      'Caminhão cadastrado com sucesso',
       expect.anything(),
     );
   });
@@ -137,12 +137,12 @@ describe('Caminhao - modo cadastro', () => {
   it.each([
     ['mensagem simples', { response: { data: { message: 'Placa ja cadastrada.' } } }, 'Placa ja cadastrada.'],
     ['lista de mensagens', { response: { data: { message: ['Renavam invalido.'] } } }, 'Renavam invalido.'],
-    ['erro sem corpo conhecido', new Error('falha de rede'), 'Erro ao cadastrar caminhao'],
+    ['erro sem corpo conhecido', new Error('falha de rede'), 'Erro ao cadastrar caminhão'],
   ])('deve exibir %s quando o cadastro falha', async (_, erro, esperado) => {
     jest.mocked(createCaminhao).mockRejectedValue(erro as never);
 
     await montarTela(null);
-    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy());
 
     await preencherObrigatorios();
     await enviar();
@@ -157,7 +157,7 @@ describe('Caminhao - modo cadastro', () => {
 describe('Caminhao - campos opcionais', () => {
   it('deve enviar como numero o ano e o numero de eixos', async () => {
     await montarTela(null);
-    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy());
 
     await preencherObrigatorios();
     await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_ANO), '2020');
@@ -176,7 +176,7 @@ describe('Caminhao - campos opcionais', () => {
 
   it('nao deve deixar o ano passar de quatro digitos', async () => {
     await montarTela(null);
-    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy());
 
     await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_ANO), '20201');
 
@@ -185,7 +185,7 @@ describe('Caminhao - campos opcionais', () => {
 
   it('nao deve enviar os opcionais deixados em branco', async () => {
     await montarTela(null);
-    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy());
 
     await preencherObrigatorios();
     await enviar();
@@ -205,7 +205,7 @@ describe('Caminhao - modo edicao', () => {
 
     await waitFor(() => expect(screen.getByDisplayValue('ABC1D23')).toBeTruthy());
 
-    expect(screen.getByText('SALVAR ALTERACOES')).toBeTruthy();
+    expect(screen.getByText('SALVAR ALTERAÇÕES')).toBeTruthy();
     expect(screen.getByDisplayValue('FH 540')).toBeTruthy();
     expect(screen.getByDisplayValue('12345678901')).toBeTruthy();
     expect(screen.getByDisplayValue('6')).toBeTruthy();
@@ -233,7 +233,7 @@ describe('Caminhao - modo edicao', () => {
     await waitFor(() => expect(screen.getByDisplayValue('ABC1D23')).toBeTruthy());
 
     await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_MODELO), 'FH 460');
-    await enviar('SALVAR ALTERACOES');
+    await enviar('SALVAR ALTERAÇÕES');
 
     await waitFor(() => expect(updateCaminhao).toHaveBeenCalled());
 
@@ -254,14 +254,14 @@ describe('Caminhao - modo edicao', () => {
       { response: { data: { message: ['Renavam ja usado por outro caminhao.'] } } },
       'Renavam ja usado por outro caminhao.',
     ],
-    ['nada', new Error('Network request failed'), 'Erro ao atualizar caminhao'],
+    ['nada', new Error('Network request failed'), 'Erro ao atualizar caminhão'],
   ])('deve exibir o motivo quando a atualizacao falha com %s', async (_, erro, naTela) => {
     jest.mocked(updateCaminhao).mockRejectedValue(erro as never);
 
     await montarTela(caminhaoExistente);
     await waitFor(() => expect(screen.getByDisplayValue('ABC1D23')).toBeTruthy());
 
-    await enviar('SALVAR ALTERACOES');
+    await enviar('SALVAR ALTERAÇÕES');
 
     await waitFor(() =>
       expect(Toast.show).toHaveBeenCalledWith(naTela, expect.anything()),
@@ -274,11 +274,10 @@ describe('Caminhao - validacao do formulario', () => {
     ['placa com menos de sete caracteres', CAMPO_PLACA, 'ABC12'],
     ['modelo em branco', CAMPO_MODELO, '   '],
     ['renavam com menos de nove digitos', CAMPO_RENAVAM, '1234'],
-    ['numero de eixos em branco', CAMPO_EIXOS, ''],
     ['numero de eixos abaixo de dois', CAMPO_EIXOS, '1'],
   ])('nao deve enviar com %s', async (_, campo, valor) => {
     await montarTela(null);
-    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy());
 
     await preencherObrigatorios();
     await fireEvent.changeText(screen.getByPlaceholderText(campo), valor);
@@ -289,28 +288,29 @@ describe('Caminhao - validacao do formulario', () => {
 
   it('deve apontar na tela qual campo esta errado', async () => {
     await montarTela(null);
-    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy());
 
     await enviar();
 
     await waitFor(() =>
-      expect(screen.getByText('Placa invalida (ex: ABC1234 ou ABC1D23)')).toBeTruthy(),
+      expect(screen.getByText('Placa inválida (ex: ABC1234 ou ABC1D23)')).toBeTruthy(),
     );
-    expect(screen.getByText('Modelo e obrigatorio')).toBeTruthy();
-    expect(screen.getByText('RENAVAM invalido')).toBeTruthy();
-    expect(screen.getByText('Numero de eixos e obrigatorio')).toBeTruthy();
+    expect(screen.getByText('Modelo é obrigatório')).toBeTruthy();
+    expect(screen.getByText('RENAVAM inválido')).toBeTruthy();
+    expect(screen.queryByText('Numero de eixos e obrigatorio')).toBeNull();
+    expect(screen.queryByText('Informe um número de eixos entre 2 e 20')).toBeNull();
   });
 
-  it('deve distinguir eixos em branco de eixos fora da faixa', async () => {
+  it('deve aceitar eixos em branco e recusar fora da faixa', async () => {
     await montarTela(null);
-    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy());
 
     await preencherObrigatorios();
     await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_EIXOS), '1');
     await enviar();
 
     await waitFor(() =>
-      expect(screen.getByText('Informe um numero de eixos valido')).toBeTruthy(),
+      expect(screen.getByText('Informe um número de eixos entre 2 e 20')).toBeTruthy(),
     );
     expect(screen.queryByText('Numero de eixos e obrigatorio')).toBeNull();
   });

@@ -132,6 +132,6 @@ describe('Scan — acordo entre o front e a API', () => {
     await escanear();
 
     await waitFor(() => expect(chamadaDeScan()).toBeDefined());
-    expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy();
+    expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy();
   });
 });

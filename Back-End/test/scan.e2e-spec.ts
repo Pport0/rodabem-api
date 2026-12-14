@@ -1,4 +1,4 @@
-import { BadRequestException, INestApplication, ValidationPipe } from '@nestjs/common';
+import { BadRequestException, INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getStorageToken } from '@nestjs/throttler';
 import * as request from 'supertest';
@@ -6,7 +6,10 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { ScanService } from '../src/caminhao/scan/scan.service';
 import { ScanDocumentoService } from '../src/documento/scan/scan-documento.service';
-import { clearDatabase, registerAndLogin,
+import {
+  clearDatabase,
+  configurarComoProducao,
+  registerAndLogin,
   semLimiteDeRequisicoes,
 } from './e2e.utils';
 
@@ -51,14 +54,7 @@ describe('Scan de documentos (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        stopAtFirstError: true,
-      }),
-    );
+    configurarComoProducao(app);
     await app.init();
     await app.listen(0);
 
@@ -121,6 +117,7 @@ describe('Scan de documentos (e2e)', () => {
         .expect(201);
 
       expect(scanCaminhao.processarDocumento).toHaveBeenCalledWith(
+        expect.any(Number),
         expect.objectContaining({
           originalname: 'crlv.jpg',
           mimetype: 'image/jpeg',
@@ -142,20 +139,6 @@ describe('Scan de documentos (e2e)', () => {
         .expect(400);
 
       expect(resposta.body.message).toContain('Formatos aceitos');
-    });
-
-    it('deve devolver 400 quando o servico recusa pelo tamanho', async () => {
-      scanCaminhao.processarDocumento.mockRejectedValue(
-        new BadRequestException('Arquivo muito grande. O tamanho máximo permitido é 10MB.'),
-      );
-
-      const resposta = await request(app.getHttpServer())
-        .post('/caminhao/scan')
-        .set('Authorization', `Bearer ${token}`)
-        .attach('documento', imagem(), 'crlv.jpg')
-        .expect(400);
-
-      expect(resposta.body.message).toContain('10MB');
     });
 
     it('deve exigir autenticacao, como o scan de documento', async () => {
@@ -219,6 +202,7 @@ describe('Scan de documentos (e2e)', () => {
         .expect(201);
 
       expect(scanDocumento.processarDocumento).toHaveBeenCalledWith(
+        expect.any(Number),
         expect.objectContaining({ mimetype: 'application/pdf' }),
       );
     });
@@ -278,7 +262,7 @@ describe('Scan de documentos (e2e)', () => {
     });
   });
 
-  describe('requisicao sem arquivo, contra o servico real', () => {
+  describe('envios recusados, contra o servico real', () => {
     let appReal: INestApplication;
 
     beforeAll(async () => {
@@ -290,14 +274,7 @@ describe('Scan de documentos (e2e)', () => {
         .compile();
 
       appReal = moduleFixture.createNestApplication();
-      appReal.useGlobalPipes(
-        new ValidationPipe({
-          whitelist: true,
-          forbidNonWhitelisted: true,
-          transform: true,
-          stopAtFirstError: true,
-        }),
-      );
+      configurarComoProducao(appReal);
       await appReal.init();
       await appReal.listen(0);
 
@@ -316,6 +293,36 @@ describe('Scan de documentos (e2e)', () => {
         .expect(400);
 
       expect(resposta.body.message).toBe('Nenhum arquivo enviado.');
+    });
+
+    // O multer corta o envio no meio quando passa do limite, e quem traduz a recusa para a
+    // mensagem que o usuario le e o ArquivoGrandeFilter, registrado no bootstrap. Dublar o service
+    // para rejeitar nao exercita nem o corte nem a traducao.
+    it('deve recusar arquivo acima do limite de tamanho', async () => {
+      const { token: tokenReal } = await registerAndLogin(appReal, '930003');
+
+      const resposta = await request(appReal.getHttpServer())
+        .post('/caminhao/scan')
+        .set('Authorization', `Bearer ${tokenReal}`)
+        .attach('documento', Buffer.alloc(13 * 1024 * 1024, 1), 'crlv.jpg');
+
+      expect(resposta.status).toBe(400);
+      expect(resposta.body.message).toContain('Arquivo muito grande');
+      expect(resposta.body.message).toContain('12MB');
+    });
+
+    // Corpo JSON grande demais e barrado pelo body-parser, antes do filtro, entao este cenario
+    // nao exercita o ArquivoGrandeFilter — o ramo dele esta coberto no unitario. O que se afirma
+    // aqui e a resposta ao usuario: falar em "arquivo" para quem nao mandou arquivo nenhum manda
+    // a pessoa procurar um problema que ela nao tem.
+    it('nao deve falar em arquivo quando o corpo grande demais e JSON', async () => {
+      const resposta = await request(appReal.getHttpServer())
+        .post('/users')
+        .set('Content-Type', 'application/json')
+        .send({ nome: 'x'.repeat(300_000), email: 'a@b.com', senha: '123456', cpf: '1' });
+
+      expect(resposta.status).toBe(413);
+      expect(JSON.stringify(resposta.body)).not.toContain('Arquivo muito grande');
     });
 
     it('deve recusar requisicao sem arquivo no scan de caminhao', async () => {

@@ -13,6 +13,6 @@ export async function simularFrete(
 }
 
 export async function getHistoricoFrete(): Promise<HistoricoFreteItem[]> {
-  const response = await api.get<HistoricoFreteItem[]>("/frete/historico");
-  return response.data;
+  const response = await api.get<{ data: HistoricoFreteItem[] }>("/frete/historico");
+  return response.data?.data ?? [];
 }

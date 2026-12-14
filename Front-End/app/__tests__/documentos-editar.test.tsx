@@ -40,8 +40,8 @@ jest.mock('expo-router', () => ({
 }));
 
 const CAMPO_NOME = 'Ex: CRLV, ANTT, Seguro';
-const CAMPO_NUMERO = 'Numero do documento';
-const CAMPO_OBSERVACAO = 'Observacoes adicionais (opcional)';
+const CAMPO_NUMERO = 'Número do documento';
+const CAMPO_OBSERVAÇÃO = 'Observações adicionais (opcional)';
 
 const parametros = {
   id: '7',
@@ -115,8 +115,8 @@ describe('Edicao de documento - dados vindos da rota', () => {
 
 describe('Edicao de documento - validacao', () => {
   it.each([
-    ['nome em branco', CAMPO_NOME, '   ', 'Nome do documento e obrigatorio'],
-    ['numero em branco', CAMPO_NUMERO, '  ', 'Numero e obrigatorio'],
+    ['nome em branco', CAMPO_NOME, '   ', 'Nome do documento é obrigatório'],
+    ['numero em branco', CAMPO_NUMERO, '  ', 'Número é obrigatório'],
   ])('nao deve salvar com %s', async (_, campo, valor, mensagem) => {
     await montarTela();
 
@@ -133,9 +133,9 @@ describe('Edicao de documento - validacao', () => {
     await salvar();
 
     await waitFor(() =>
-      expect(screen.getByText('Data de emissao obrigatoria')).toBeTruthy(),
+      expect(screen.getByText('Data de emissão obrigatória')).toBeTruthy(),
     );
-    expect(screen.getByText('Data de vencimento obrigatoria')).toBeTruthy();
+    expect(screen.getByText('Data de vencimento obrigatória')).toBeTruthy();
     expect(updateDocumento).not.toHaveBeenCalled();
   });
 
@@ -150,7 +150,7 @@ describe('Edicao de documento - validacao', () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText('A data de vencimento nao pode ser anterior a emissao'),
+        screen.getByText('A data de vencimento não pode ser anterior à emissão'),
       ).toBeTruthy(),
     );
     expect(updateDocumento).not.toHaveBeenCalled();
@@ -164,7 +164,7 @@ describe('Edicao de documento - validacao', () => {
     await salvar();
 
     await waitFor(() =>
-      expect(screen.getByText('Documento invalido para edicao')).toBeTruthy(),
+      expect(screen.getByText('Documento inválido para edição')).toBeTruthy(),
     );
     expect(updateDocumento).not.toHaveBeenCalled();
   });
@@ -190,18 +190,18 @@ describe('Edicao de documento - envio', () => {
     });
   });
 
-  it('nao deve enviar a observacao apagada como texto vazio', async () => {
+  it('deve apagar a observacao quando o usuario limpa o campo', async () => {
     // Apagar a observacao e dizer "nao tem". Mandar `""` gravaria string vazia, que depois
     // aparece como campo preenchido e em branco no cartao do documento.
     await montarTela();
 
-    await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_OBSERVACAO), '   ');
+    await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_OBSERVAÇÃO), '   ');
     await salvar();
 
     await waitFor(() => expect(updateDocumento).toHaveBeenCalled());
 
     const [, enviado] = jest.mocked(updateDocumento).mock.calls[0];
-    expect(enviado.observacao).toBeUndefined();
+    expect(enviado.observacao).toBe('');
   });
 
   it('deve voltar para a tela anterior quando a edicao da certo', async () => {

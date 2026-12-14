@@ -33,26 +33,31 @@ name: frete - simulacao fica no historico
     visible: "DADOS DA VIAGEM"
     timeout: 30000
 - scrollUntilVisible:
-    element: "Nenhuma simulacao registrada"
+    element: "Nenhuma simulação registrada"
     direction: DOWN
     visibilityPercentage: 30
 - scrollUntilVisible:
     element: "DADOS DA VIAGEM"
     direction: UP
+    visibilityPercentage: 30
 - tapOn:
-    text: "Cidade, estado ou endereco"
+    text: "Cidade, estado ou endereço"
     index: 0
 - inputText: "Goiania, GO"
 - runFlow: ../_comum/fechar-teclado.yaml
 - tapOn:
-    text: "Cidade, estado ou endereco"
+    text: "Cidade, estado ou endereço"
     index: 1
 - inputText: "Brasilia, DF"
 - runFlow: ../_comum/fechar-teclado.yaml
-- tapOn: "Ex: 6.29"
+- scrollUntilVisible:
+    element: "Ex: 6,29"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Ex: 6,29"
 - inputText: "6,29"
 - runFlow: ../_comum/fechar-teclado.yaml
-- tapOn: "Opcional, use para sobrescrever a media do app"
+- tapOn: "Ex: 3,2"
 - inputText: "3,5"
 - runFlow: ../_comum/fechar-teclado.yaml
 - scrollUntilVisible:
@@ -61,12 +66,12 @@ name: frete - simulacao fica no historico
     visibilityPercentage: 30
 - tapOn: "SIMULAR FRETE"
 - scrollUntilVisible:
-    element: "ULTIMA SIMULACAO"
+    element: "ÚLTIMA SIMULAÇÃO"
     direction: DOWN
     visibilityPercentage: 30
     timeout: 90000
 - scrollUntilVisible:
-    element: "ate Brasilia, DF"
+    element: "até Brasilia, DF"
     direction: DOWN
     visibilityPercentage: 30
-- assertNotVisible: "Nenhuma simulacao registrada"
+- assertNotVisible: "Nenhuma simulação registrada"

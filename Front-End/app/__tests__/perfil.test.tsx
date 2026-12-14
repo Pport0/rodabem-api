@@ -186,6 +186,21 @@ describe('Tela de perfil - exclusao da conta', () => {
     expect(deleteUser).not.toHaveBeenCalled();
   });
 
+  it('deve dizer o que sera apagado antes de confirmar', async () => {
+    // A exclusao leva junto os registros vinculados; quem confirma precisa saber disso antes.
+    await montarTela();
+    await waitFor(() => expect(screen.getAllByText('Gabriel Silva').length).toBeGreaterThan(0));
+
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await fireEvent.press(screen.getByText('EXCLUIR MINHA CONTA'));
+    const mensagem = String(alerta.mock.calls[0][1]);
+    alerta.mockRestore();
+
+    expect(mensagem).toMatch(/caminh/i);
+    expect(mensagem).toMatch(/documento/i);
+    expect(mensagem).toMatch(/desfazer|recuperar/i);
+  });
+
   it('nao deve excluir quando o usuario desiste', async () => {
     await montarTela();
     // Esperar o PERFIL, nao so o botao: a mutacao monta o id com `perfil?.id ?? user?.id`, e

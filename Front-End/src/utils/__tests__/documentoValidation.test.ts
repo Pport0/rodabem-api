@@ -16,10 +16,10 @@ describe('validateDocumento - regra unica de cadastro e edicao (#50)', () => {
     expect(
       validateDocumento({ nome: '  ', numero: '', dataEmissao: null, dataVencimento: null }),
     ).toEqual({
-      nome: 'Nome do documento e obrigatorio',
-      numero: 'Numero e obrigatorio',
-      dataEmissao: 'Data de emissao obrigatoria',
-      dataVencimento: 'Data de vencimento obrigatoria',
+      nome: 'Nome do documento é obrigatório',
+      numero: 'Número é obrigatório',
+      dataEmissao: 'Data de emissão obrigatória',
+      dataVencimento: 'Data de vencimento obrigatória',
     });
   });
 
@@ -27,7 +27,7 @@ describe('validateDocumento - regra unica de cadastro e edicao (#50)', () => {
     expect(
       validateDocumento({ ...valido, dataVencimento: new Date('2025-12-31T12:00:00') })
         .dataVencimento,
-    ).toBe('A data de vencimento nao pode ser anterior a emissao');
+    ).toBe('A data de vencimento não pode ser anterior à emissão');
   });
 
   it('deve aceitar vencimento no mesmo dia da emissao', () => {

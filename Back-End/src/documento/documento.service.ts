@@ -32,12 +32,14 @@ export class DocumentoService {
     } = data;
 
     if (!nome || !numero || !dataEmissao || !dataVencimento) {
-      throw new BadRequestException('Campos obrigatorios ausentes');
+      throw new BadRequestException('Campos obrigatórios ausentes');
     }
 
     if (new Date(dataVencimento) < new Date(dataEmissao)) {
-      throw new BadRequestException('Data de vencimento invalida');
+      throw new BadRequestException('Data de vencimento inválida');
     }
+
+    await this.exigirArquivoProprio(userId, publicId);
 
     if (caminhaoId) {
       const caminhao = await this.prisma.caminhao.findUnique({
@@ -92,8 +94,8 @@ export class DocumentoService {
   async findOne(userId: number, id: number) {
     const doc = await this.prisma.documento.findUnique({ where: { id } });
 
-    if (!doc) throw new NotFoundException('Documento nao encontrado');
-    if (doc.userId !== userId) throw new ForbiddenException('Acesso nao permitido');
+    if (!doc) throw new NotFoundException('Documento não encontrado');
+    if (doc.userId !== userId) throw new ForbiddenException('Acesso não permitido');
 
     return {
       ...this.formatDocumento(doc),
@@ -106,30 +108,61 @@ export class DocumentoService {
     const doc = await this.prisma.documento.findUnique({ where: { id } });
 
     if (!doc) {
-      throw new NotFoundException('Documento nao encontrado');
+      throw new NotFoundException('Documento não encontrado');
     }
     if (doc.userId !== userId) {
-      throw new ForbiddenException('Acesso nao permitido');
+      throw new ForbiddenException('Acesso não permitido');
     }
     if (!doc.publicId) {
-      throw new NotFoundException('Este documento nao possui arquivo anexado');
+      throw new NotFoundException('Este documento não possui arquivo anexado');
     }
 
     return this.cloudinaryService.getSignedUrl(doc.publicId, 300);
   }
 
+
+  // O publicId chega pelo corpo da requisicao. Sem conferir quem o enviou, bastaria apontar para
+  // o arquivo de outra pessoa: a rota do arquivo so pergunta se o documento e seu, e seria.
+  private async exigirArquivoProprio(userId: number, publicId?: string | null) {
+    if (!publicId) return;
+
+    const enviado = await this.prisma.arquivoEnviado.findUnique({
+      where: { publicId },
+    });
+
+    if (!enviado || enviado.userId !== userId) {
+      throw new ForbiddenException('Arquivo não pertence a este usuário.');
+    }
+  }
+
   async update(userId: number, id: number, data: UpdateDocumentoDto) {
     const doc = await this.prisma.documento.findUnique({ where: { id } });
 
-    if (!doc) throw new BadRequestException('Documento nao encontrado');
-    if (doc.userId !== userId) throw new ForbiddenException('Acesso nao permitido');
+    if (!doc) throw new BadRequestException('Documento não encontrado');
+    if (doc.userId !== userId) throw new ForbiddenException('Acesso não permitido');
 
-    if (
-      data.dataEmissao &&
-      data.dataVencimento &&
-      new Date(data.dataVencimento) < new Date(data.dataEmissao)
-    ) {
-      throw new BadRequestException('Data invalida');
+    if (data.caminhaoId) {
+      const caminhao = await this.prisma.caminhao.findUnique({
+        where: { id: data.caminhaoId },
+      });
+      if (!caminhao || caminhao.userId !== userId) {
+        throw new ForbiddenException(
+          'Voce nao pode vincular documento a este caminhao.',
+        );
+      }
+    }
+
+    await this.exigirArquivoProprio(userId, data.publicId);
+
+    const emissaoFinal = data.dataEmissao
+      ? new Date(data.dataEmissao)
+      : doc.dataEmissao;
+    const vencimentoFinal = data.dataVencimento
+      ? new Date(data.dataVencimento)
+      : doc.dataVencimento;
+
+    if (vencimentoFinal < emissaoFinal) {
+      throw new BadRequestException('Data inválida');
     }
 
     const updated = await this.prisma.documento.update({
@@ -144,14 +177,29 @@ export class DocumentoService {
       },
     });
 
+    // Arquivo substituido nao pode continuar no Cloudinary: ninguem mais aponta para ele,
+    // e ele seguiria acessivel por URL assinada para quem tivesse guardado o publicId.
+    if (data.publicId && doc.publicId && data.publicId !== doc.publicId) {
+      try {
+        await this.cloudinaryService.deleteFile(doc.publicId);
+      } catch (err: unknown) {
+        this.logger.warn(
+          'Nao foi possivel remover o arquivo substituido (publicId: ' +
+            doc.publicId +
+            '): ' +
+            (err instanceof Error ? err.message : 'erro desconhecido'),
+        );
+      }
+    }
+
     return this.formatDocumento(updated);
   }
 
   async remove(userId: number, id: number) {
     const doc = await this.prisma.documento.findUnique({ where: { id } });
 
-    if (!doc) throw new BadRequestException('Documento nao encontrado');
-    if (doc.userId !== userId) throw new ForbiddenException('Acesso nao permitido');
+    if (!doc) throw new BadRequestException('Documento não encontrado');
+    if (doc.userId !== userId) throw new ForbiddenException('Acesso não permitido');
 
     if (doc.publicId) {
       try {
@@ -178,8 +226,10 @@ export class DocumentoService {
     });
     const diasAlerta = user?.diasAlertaVencimento ?? 30;
 
-    const hoje = new Date();
-    const limite = new Date(hoje.getTime() + diasAlerta * 24 * 60 * 60 * 1000);
+    const hoje = new Date(this.inicioDoDia(new Date()));
+    const limite = new Date(
+      hoje.getTime() + diasAlerta * 24 * 60 * 60 * 1000 + (24 * 60 * 60 * 1000 - 1),
+    );
 
     const documentos = await this.prisma.documento.findMany({
       where: {
@@ -234,17 +284,24 @@ export class DocumentoService {
     return { ...rest, possuiArquivo: !!doc.publicId };
   }
 
+  private inicioDoDia(data: Date | string) {
+    const d = new Date(data);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  }
+
   private getStatus(dataVencimento: Date, diasAlerta: number) {
     const diff =
-      (new Date(dataVencimento).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
+      (this.inicioDoDia(dataVencimento) - this.inicioDoDia(new Date())) /
+      (1000 * 60 * 60 * 24);
     if (diff < 0) return 'EXPIRADO';
     if (diff <= diasAlerta) return 'VENCENDO';
     return 'VALIDO';
   }
 
   private getDiasRestantes(dataVencimento: Date) {
-    return Math.ceil(
-      (new Date(dataVencimento).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+    return Math.round(
+      (this.inicioDoDia(dataVencimento) - this.inicioDoDia(new Date())) /
+        (1000 * 60 * 60 * 24),
     );
   }
 }

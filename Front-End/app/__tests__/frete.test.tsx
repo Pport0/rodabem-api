@@ -19,11 +19,11 @@ jest.mock('@/utils/queryClient', () => ({
   queryClient: { invalidateQueries: jest.fn() },
 }));
 
-const CAMPO_ORIGEM_DESTINO = 'Cidade, estado ou endereco';
+const CAMPO_ORIGEM_DESTINO = 'Cidade, estado ou endereço';
 const CAMPO_PARADAS = 'Uma parada por linha';
-const CAMPO_PRECO = 'Ex: 6.29';
-const CAMPO_PEDAGIOS = 'Opcional';
-const CAMPO_CONSUMO = 'Opcional, use para sobrescrever a media do app';
+const CAMPO_PRECO = 'Ex: 6,29';
+const CAMPO_PEDÁGIOS = 'Opcional';
+const CAMPO_CONSUMO = 'Ex: 3,2';
 
 const simulacao = {
   simulacaoId: 1,
@@ -103,7 +103,7 @@ describe('Tela de frete - padrao brasileiro de numeros', () => {
     await preencherObrigatorios();
     await simular();
 
-    await waitFor(() => expect(screen.getByText('ULTIMA SIMULACAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('ÚLTIMA SIMULAÇÃO')).toBeTruthy());
 
     expect(screen.getByText('1.250,5 km')).toBeTruthy();
     expect(screen.getByText('104,21 L')).toBeTruthy();
@@ -132,7 +132,7 @@ describe('Tela de frete - milhar e arredondamento no padrao brasileiro (#36)', (
     await preencherObrigatorios();
     await simular();
 
-    await waitFor(() => expect(screen.getByText('ULTIMA SIMULACAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('ÚLTIMA SIMULAÇÃO')).toBeTruthy());
 
     expect(screen.getByText('12.345,7 km')).toBeTruthy();
     expect(screen.getByText('1.234,50 L')).toBeTruthy();
@@ -156,7 +156,7 @@ describe('Tela de frete - validacao do formulario', () => {
 
     expect(simularFrete).not.toHaveBeenCalled();
     expect(Toast.show).toHaveBeenCalledWith(
-      expect.stringContaining('Preencha origem, destino e preco do combustivel'),
+      expect.stringContaining('Preencha origem, destino e preço do combustível'),
       expect.anything(),
     );
   });
@@ -185,7 +185,7 @@ describe('Tela de frete - envio', () => {
       screen.getByPlaceholderText(CAMPO_PARADAS),
       'Palmas, TO\n  Maraba, PA  \n\n',
     );
-    await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_PEDAGIOS), '180,40');
+    await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_PEDÁGIOS), '180,40');
     await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_CONSUMO), '12,5');
 
     await simular();
@@ -208,7 +208,7 @@ describe('Tela de frete - envio', () => {
 
     await montarTela();
     await preencherObrigatorios();
-    await fireEvent.press(screen.getByText('Frigorificada'));
+    await fireEvent.press(screen.getByText('Frigorificada ou aquecida'));
     await simular();
 
     await waitFor(() => expect(simularFrete).toHaveBeenCalled());
@@ -251,7 +251,7 @@ describe('Tela de frete - resposta do servidor', () => {
       { response: { data: { message: ['Cadastre o numero de eixos do seu caminhao.'] } } },
       'Cadastre o numero de eixos do seu caminhao.',
     ],
-    ['nada', new Error('Network request failed'), 'Nao foi possivel calcular o frete.'],
+    ['nada', new Error('Network request failed'), 'Não foi possível calcular o frete.'],
   ])('deve explicar a recusa quando o servidor responde com %s', async (_, erro, naTela) => {
     jest.mocked(simularFrete).mockRejectedValue(erro as never);
 
@@ -278,7 +278,7 @@ describe('Tela de frete - resposta do servidor', () => {
     expect(screen.queryByText('SIMULAR FRETE')).toBeNull();
 
     responder(simulacao);
-    await waitFor(() => expect(screen.getByText('ULTIMA SIMULACAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('ÚLTIMA SIMULAÇÃO')).toBeTruthy());
   });
 
   it('deve exibir duracao abaixo de uma hora so em minutos', async () => {
@@ -343,7 +343,7 @@ describe('Tela de frete - historico', () => {
     await montarTela([]);
 
     await waitFor(() =>
-      expect(screen.getByText('Nenhuma simulacao registrada')).toBeTruthy(),
+      expect(screen.getByText('Nenhuma simulação registrada')).toBeTruthy(),
     );
   });
 });

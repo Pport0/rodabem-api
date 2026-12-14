@@ -19,8 +19,8 @@ jest.mock('@/utils/queryClient', () => ({
   queryClient: { invalidateQueries: jest.fn() },
 }));
 
-const CAMPO_ORIGEM_DESTINO = 'Cidade, estado ou endereco';
-const CAMPO_PRECO = 'Ex: 6.29';
+const CAMPO_ORIGEM_DESTINO = 'Cidade, estado ou endereço';
+const CAMPO_PRECO = 'Ex: 6,29';
 const CAMPO_LUCRO = 'Ex: 20';
 
 const simulacao = {
@@ -141,7 +141,7 @@ describe('Tela de frete - lucro desejado (RF-14, #42)', () => {
 
     await simular();
 
-    await waitFor(() => expect(screen.getByText('ULTIMA SIMULACAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('ÚLTIMA SIMULAÇÃO')).toBeTruthy());
     expect(enviado().percentualLucroDesejado).toBeUndefined();
     expect(screen.queryByText(/Valor sugerido/)).toBeNull();
   });
@@ -158,7 +158,7 @@ describe('Tela de frete - lucro desejado (RF-14, #42)', () => {
 
     expect(await screen.findByText('Valor sugerido (20% de lucro)')).toBeTruthy();
     expect(screen.getByText(/R\$\s7\.003,06/)).toBeTruthy();
-    expect(screen.getByText('Valor minimo ANTT')).toBeTruthy();
+    expect(screen.getByText('Valor mínimo ANTT')).toBeTruthy();
     expect(screen.getByText(/R\$\s6\.471,46/)).toBeTruthy();
     expect(screen.getByText('Custos estimados (combustível + pedágios)')).toBeTruthy();
     expect(screen.getByText(/R\$\s835,88/)).toBeTruthy();
@@ -229,13 +229,13 @@ describe('Tela de frete - sem tabela da ANTT (404)', () => {
     jest.mocked(simularFrete).mockRejectedValue(erro404(3, 'GRANEL_SOLIDO') as never);
     await montarTela();
     await preencherObrigatorios();
-    await fireEvent.press(screen.getByText('Granel solido'));
+    await fireEvent.press(screen.getByText('Granel sólido'));
     await fireEvent.press(screen.getByText('Somente cavalo (sem carreta)'));
 
     await simular();
 
     const esperado =
-      'Não foram encontrados valores da ANTT para 3 eixos com carga do tipo granel solido. ' +
+      'Não foram encontrados valores da ANTT para 3 eixos com carga do tipo granel sólido. ' +
       'Sem carreta, a ANTT só tem valores para 4 eixos ou mais.';
     expect(await screen.findByText(esperado)).toBeTruthy();
     expect(Toast.show).toHaveBeenCalledWith(esperado, expect.objectContaining({ type: 'error' }));
@@ -264,7 +264,7 @@ describe('Tela de frete - sem tabela da ANTT (404)', () => {
     expect(await screen.findByText(/Não foram encontrados valores da ANTT/)).toBeTruthy();
     await simular();
 
-    await waitFor(() => expect(screen.getByText('ULTIMA SIMULACAO')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('ÚLTIMA SIMULAÇÃO')).toBeTruthy());
     expect(screen.queryByText(/Não foram encontrados valores da ANTT/)).toBeNull();
   });
 });

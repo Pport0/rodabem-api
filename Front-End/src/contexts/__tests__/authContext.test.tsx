@@ -275,6 +275,7 @@ describe('authContext - cadastro', () => {
     telefone: '62999999999',
     senha: '123456',
     email: 'gabriel@example.com',
+    termoVersao: '1.0',
   };
 
   it('deve repassar os dados do formulario ao servico de criacao', async () => {

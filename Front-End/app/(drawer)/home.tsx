@@ -90,7 +90,7 @@ export default function Home() {
         />
         <ActionCard
           title="ABASTECIMENTOS"
-          subtitle="Registre abastecimentos e acompanhe a media"
+          subtitle="Registre abastecimentos e acompanhe a média"
           iconName="water-outline"
           backgroundColor="#D97706"
           onPress={() => router.push("/abastecimentos" as any)}

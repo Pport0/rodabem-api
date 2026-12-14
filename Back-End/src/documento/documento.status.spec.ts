@@ -53,11 +53,12 @@ describe('DocumentoService — status pelo vencimento', () => {
   describe('com a janela padrao de 30 dias', () => {
     it.each([
       ['um ano a frente', 365 * DIA, 'VALIDO'],
-      ['um milissegundo depois da janela', 30 * DIA + 1, 'VALIDO'],
+      ['um dia depois do fim da janela', 31 * DIA, 'VALIDO'],
       ['exatamente no fim da janela', 30 * DIA, 'VENCENDO'],
       ['dentro da janela', 10 * DIA, 'VENCENDO'],
-      ['exatamente hoje', 0, 'VENCENDO'],
-      ['um milissegundo atras', -1, 'EXPIRADO'],
+      ['hoje, no comeco do dia', 0, 'VENCENDO'],
+      ['hoje, perto do fim do dia', 23 * 60 * 60 * 1000, 'VENCENDO'],
+      ['ontem', -1 * DIA, 'EXPIRADO'],
       ['dez dias atras', -10 * DIA, 'EXPIRADO'],
     ])('vencimento %s deve ser %s', async (_nome, deslocamento, esperado) => {
       const statusDe = await montar();

@@ -165,7 +165,7 @@ describe('Novo abastecimento - leitura do hodometro (#31)', () => {
 
     await waitFor(() =>
       expect(Toast.show).toHaveBeenCalledWith(
-        'Nao foi possivel ler o hodometro. Digite a quilometragem.',
+        'Não foi possível ler o hodômetro. Digite a quilometragem.',
         expect.objectContaining({ type: 'error' }),
       ),
     );

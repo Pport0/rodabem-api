@@ -1,6 +1,9 @@
 const fetchReal = globalThis.fetch;
 
-const HOST_ORS = 'api.openrouteservice.org';
+// A aplicacao migrou de api.openrouteservice.org para a HeiGIT em dezembro de 2026, quando o host
+// antigo passou a responder 410 GONE. O dominio velho fica na lista so para o duble nao deixar
+// passar uma chamada caso alguma rota volte a apontar para la.
+const HOSTS_DUBLADOS = ['api.heigit.org', 'api.openrouteservice.org'];
 
 const ASSINATURA = 770;
 
@@ -16,11 +19,11 @@ globalThis.fetch = async (entrada, init) => {
   const url =
     typeof entrada === 'string' ? entrada : (entrada?.url ?? String(entrada));
 
-  if (!url.includes(HOST_ORS)) {
+  if (!HOSTS_DUBLADOS.some((host) => url.includes(host))) {
     return fetchReal(entrada, init);
   }
 
-  if (url.includes('/geocode/search')) {
+  if (url.includes('/geocode/search') || url.includes('/pelias/v1/search')) {
     contagem.geocode += 1;
     return Response.json({
       features: [{ geometry: { coordinates: [-49.3036, -16.6746] } }],
@@ -37,7 +40,7 @@ globalThis.fetch = async (entrada, init) => {
   });
 };
 
-console.log(`[carga] ORS dublado — nenhuma chamada sai para ${HOST_ORS}`);
+console.log(`[carga] roteamento dublado — nenhuma chamada sai para ${HOSTS_DUBLADOS.join(' nem ')}`);
 
 process.on('exit', () => {
   console.log(

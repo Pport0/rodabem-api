@@ -16,7 +16,7 @@ export class ScanDocumentoService {
     private cloudinaryService: CloudinaryService,
   ) {}
 
-  async processarDocumento(file: any) {
+  async processarDocumento(userId: number, file: any) {
     // ponto 2 — guarda arquivo ausente antes de qualquer acesso a file.buffer
     if (!file) {
       throw new BadRequestException('Nenhum arquivo enviado.');
@@ -46,6 +46,7 @@ export class ScanDocumentoService {
       const resultado = await this.cloudinaryService.uploadFile(
         file.buffer,
         file.originalname,
+        userId,
       );
       publicId = resultado.publicId;
     } catch {
@@ -83,9 +84,9 @@ export class ScanDocumentoService {
     const tempPath = path.join(os.tmpdir(), `ocr-${Date.now()}`);
     let worker;
 
-    try {
-      let imagePath: string;
+    let imagePath: string | null = null;
 
+    try {
       if (mimetype === 'application/pdf') {
         const convert = fromBuffer(buffer, {
           density: 200,
@@ -109,15 +110,21 @@ export class ScanDocumentoService {
 
       if (!text) return this.camposVazios();
 
-      console.log('Texto extraído pelo OCR:\n', text);
-
       return this.interpretarTexto(text);
     } catch (error: any) {
       console.error('Tesseract error:', error?.message);
       if (worker) await worker.terminate().catch(() => {});
       return this.camposVazios();
     } finally {
-      if (fs.existsSync(`${tempPath}.jpg`)) fs.unlinkSync(`${tempPath}.jpg`);
+      for (const caminho of [imagePath, `${tempPath}.jpg`]) {
+        if (caminho && fs.existsSync(caminho)) {
+          try {
+            fs.unlinkSync(caminho);
+          } catch {
+            // arquivo temporario ja removido
+          }
+        }
+      }
     }
   }
 

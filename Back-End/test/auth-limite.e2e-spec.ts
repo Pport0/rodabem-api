@@ -1,9 +1,13 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { clearDatabase, registerAndLogin } from './e2e.utils';
+import {
+  clearDatabase,
+  configurarComoProducao,
+  registerAndLogin,
+} from './e2e.utils';
 
 describe('Limite de requisicoes em autenticacao (e2e)', () => {
   let app: INestApplication;
@@ -15,14 +19,7 @@ describe('Limite de requisicoes em autenticacao (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        stopAtFirstError: true,
-      }),
-    );
+    configurarComoProducao(app);
     await app.init();
     await app.listen(0);
 

@@ -17,7 +17,15 @@ export async function forgotPassword(email: string): Promise<{ message: string }
     return response.data;
 }
 
-export async function resetPassword(token: string, novaSenha: string): Promise<{ message: string }> {
-    const response = await api.post<{ message: string }>('/auth/reset-password', { token, novaSenha });
+export async function resetPassword(
+    email: string,
+    codigo: string,
+    novaSenha: string,
+): Promise<{ message: string }> {
+    const response = await api.post<{ message: string }>('/auth/reset-password', {
+        email,
+        codigo,
+        novaSenha,
+    });
     return response.data;
 }   

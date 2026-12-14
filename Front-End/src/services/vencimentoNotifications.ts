@@ -13,6 +13,7 @@ Notifications.setNotificationHandler({
 });
 
 const userKey = process.env.EXPO_PUBLIC_USER_KEY || "rodabem_user";
+const CANAL_VENCIMENTO = "documentos-vencimento";
 let syncQueue: Promise<void> = Promise.resolve();
 
 async function getUserId(): Promise<string | null> {
@@ -70,7 +71,7 @@ export async function getNotificationPermission() {
 export async function requestNotificationPermission(): Promise<boolean> {
   if (Platform.OS === "web") return false;
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("documentos-vencimento", {
+    await Notifications.setNotificationChannelAsync(CANAL_VENCIMENTO, {
       name: "Vencimento de documentos",
       importance: Notifications.AndroidImportance.DEFAULT,
     });
@@ -131,7 +132,11 @@ export function syncExpiryNotifications(platform: string = Platform.OS): Promise
             body: `${documento.nome} vence em ${antecedencia} dias.`,
             data: { path: "/meusDocumentos", documentoId: documento.id },
           },
-          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: avisoAntecipado },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date: avisoAntecipado,
+            channelId: CANAL_VENCIMENTO,
+          },
         });
       }
 
@@ -141,7 +146,11 @@ export function syncExpiryNotifications(platform: string = Platform.OS): Promise
           body: `${documento.nome} vence hoje.`,
           data: { path: "/meusDocumentos", documentoId: documento.id },
         },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: vencimento },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: vencimento,
+          channelId: CANAL_VENCIMENTO,
+        },
       });
     }
   }).catch(() => undefined);

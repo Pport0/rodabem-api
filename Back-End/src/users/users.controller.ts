@@ -13,6 +13,7 @@ import {
   Patch,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
+import { AlterarSenhaDto } from './dto/alterar-senha.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -72,10 +73,7 @@ export class UsersController {
 
   @UseGuards(JwtAuthGuard)
   @Patch('me/senha')
-  alterarSenha(
-    @Req() req,
-    @Body() dto: { senhaAtual: string; novaSenha: string },
-  ) {
+  alterarSenha(@Req() req, @Body() dto: AlterarSenhaDto) {
     return this.usersService.alterarSenha(req.user.userId, dto);
   }
 }

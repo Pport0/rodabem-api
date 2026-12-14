@@ -7,6 +7,7 @@ describe('CaminhaoController - endpoint de scan', () => {
 
   const caminhaoService = {};
   const scanService = { processarDocumento: jest.fn() };
+  const requisicao = { user: { userId: 7 } } as any;
 
   const arquivo = () =>
     ({
@@ -34,19 +35,19 @@ describe('CaminhaoController - endpoint de scan', () => {
   });
 
   it('deve recusar a requisicao quando nenhum arquivo e enviado', async () => {
-    await expect(controller.scan(undefined as any)).rejects.toThrow(
+    await expect(controller.scan(requisicao, undefined as any)).rejects.toThrow(
       new BadRequestException('Nenhum arquivo enviado.'),
     );
   });
 
   it('deve recusar a requisicao quando o arquivo vem nulo', async () => {
-    await expect(controller.scan(null as any)).rejects.toThrow(
+    await expect(controller.scan(requisicao, null as any)).rejects.toThrow(
       BadRequestException,
     );
   });
 
   it('nao deve acionar o processamento quando falta o arquivo', async () => {
-    await expect(controller.scan(undefined as any)).rejects.toThrow(
+    await expect(controller.scan(requisicao, undefined as any)).rejects.toThrow(
       BadRequestException,
     );
 
@@ -57,15 +58,15 @@ describe('CaminhaoController - endpoint de scan', () => {
     scanService.processarDocumento.mockResolvedValue(resultado);
     const enviado = arquivo();
 
-    await controller.scan(enviado);
+    await controller.scan(requisicao, enviado);
 
-    expect(scanService.processarDocumento).toHaveBeenCalledWith(enviado);
+    expect(scanService.processarDocumento).toHaveBeenCalledWith(7, enviado);
   });
 
   it('deve devolver o resultado da extracao sem alteracao', async () => {
     scanService.processarDocumento.mockResolvedValue(resultado);
 
-    await expect(controller.scan(arquivo())).resolves.toEqual(resultado);
+    await expect(controller.scan(requisicao, arquivo())).resolves.toEqual(resultado);
   });
 
   it('deve propagar a recusa de formato invalido vinda do servico', async () => {
@@ -75,7 +76,7 @@ describe('CaminhaoController - endpoint de scan', () => {
       ),
     );
 
-    await expect(controller.scan(arquivo())).rejects.toThrow(
+    await expect(controller.scan(requisicao, arquivo())).rejects.toThrow(
       'Formatos aceitos: PDF, JPG, JPEG, PNG.',
     );
   });
@@ -85,7 +86,7 @@ describe('CaminhaoController - endpoint de scan', () => {
       new BadRequestException('Arquivo muito grande.'),
     );
 
-    await expect(controller.scan(arquivo())).rejects.toThrow(
+    await expect(controller.scan(requisicao, arquivo())).rejects.toThrow(
       'Arquivo muito grande.',
     );
   });

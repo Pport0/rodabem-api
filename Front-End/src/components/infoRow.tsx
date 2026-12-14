@@ -5,7 +5,7 @@ export function InfoRow({ label, value }: { label: string; value?: string }) {
     return (
       <View  style={styles.infoRow}>
         <ScaledText style={styles.infoLabel}>{label}</ScaledText>
-        <ScaledText style={styles.infoValue} numberOfLines={1}>{value || "—"}</ScaledText>
+        <ScaledText style={styles.infoValue} numberOfLines={2}>{value || "—"}</ScaledText>
       </View>
     );
   }

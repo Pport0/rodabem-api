@@ -28,8 +28,9 @@ name: abastecimento - calcula a media com dois registros
     visible: "O que você precisa hoje?"
     timeout: 30000
 - tapOn: "MEU CAMINHÃO"
-- extendedWaitUntil:
-    visible: "Cadastrar Caminhão"
+- scrollUntilVisible:
+    element: "Cadastrar Caminhão"
+    direction: DOWN
     timeout: 30000
 - tapOn: "Cadastrar Caminhão"
 - extendedWaitUntil:
@@ -48,10 +49,10 @@ name: abastecimento - calcula a media com dois registros
 - inputText: "6"
 - runFlow: ../_comum/fechar-teclado.yaml
 - scrollUntilVisible:
-    element: "CADASTRAR CAMINHAO"
+    element: "CADASTRAR CAMINHÃO"
     direction: DOWN
     visibilityPercentage: 30
-- tapOn: "CADASTRAR CAMINHAO"
+- tapOn: "CADASTRAR CAMINHÃO"
 - extendedWaitUntil:
     visible: "RDB1A23"
     timeout: 30000
@@ -61,9 +62,9 @@ name: abastecimento - calcula a media com dois registros
     timeout: 30000
 - tapOn: "ABASTECIMENTOS"
 - extendedWaitUntil:
-    visible: "HISTORICO DE ABASTECIMENTOS"
+    visible: "GASTO DO MÊS"
     timeout: 30000
-- assertVisible: "São necessários pelo menos dois abastecimentos.*"
+- assertNotVisible: ".*km/L.*"
 - scrollUntilVisible:
     element: "NOVO ABASTECIMENTO"
     direction: DOWN
@@ -88,7 +89,7 @@ name: abastecimento - calcula a media com dois registros
     visibilityPercentage: 30
 - tapOn: "CADASTRAR ABASTECIMENTO"
 - extendedWaitUntil:
-    visible: "HISTORICO DE ABASTECIMENTOS"
+    visible: "GASTO DO MÊS"
     timeout: 30000
 - scrollUntilVisible:
     element: "NOVO ABASTECIMENTO"
@@ -114,6 +115,8 @@ name: abastecimento - calcula a media com dois registros
     visibilityPercentage: 30
 - tapOn: "CADASTRAR ABASTECIMENTO"
 - extendedWaitUntil:
-    visible: "HISTORICO DE ABASTECIMENTOS"
+    visible: "GASTO DO MÊS"
     timeout: 30000
-- assertNotVisible: "São necessários pelo menos dois abastecimentos.*"
+- extendedWaitUntil:
+    visible: ".*km/L.*"
+    timeout: 30000

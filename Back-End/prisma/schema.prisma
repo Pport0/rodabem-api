@@ -7,7 +7,6 @@
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-
 }
 
 generator client {
@@ -26,25 +25,24 @@ model User {
   cpfHash      String @unique
 
   telefone  String? @unique
-  avatarUrl String?
 
   status Boolean @default(true)
 
   caminhao Caminhao?
 
-  tokenVersion  Int  @default(0)
+  tokenVersion         Int @default(0)
   diasAlertaVencimento Int @default(30)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  documento Documento[]
-  abastecimentos Abastecimento[]
-  simulacoes SimulacaoFrete[]
+  documento           Documento[]
+  abastecimentos      Abastecimento[]
+  simulacoes          SimulacaoFrete[]
   passwordResetTokens PasswordResetToken[]
-  aceitesTermo AceiteTermo[]
-  lancamentos Lancamento[]
-
+  aceitesTermo        AceiteTermo[]
+  lancamentos         Lancamento[]
+  arquivosEnviados    ArquivoEnviado[]
 
   @@map("usuarios")
 }
@@ -68,18 +66,18 @@ model Caminhao {
   chassi        String?
   cor           String?
   anoFabricacao Int?
-  numeroEixos   Int? 
+  numeroEixos   Int?
 
   userId Int  @unique
-  user   User @relation(fields: [userId], references: [id])
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  documento Documento[]
+  documento      Documento[]
   abastecimentos Abastecimento[]
   simulacoes     SimulacaoFrete[]
-  lancamentos Lancamento[]
+  lancamentos    Lancamento[]
 }
 
 model Documento {
@@ -94,20 +92,33 @@ model Documento {
   observacao String?
 
   arquivoUrl String?
-  publicId   String? 
+  publicId   String?
 
   userId Int
-  user   User @relation(fields: [userId], references: [id])
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   caminhaoId Int?
-  caminhao   Caminhao? @relation(fields: [caminhaoId], references: [id])
+  caminhao   Caminhao? @relation(fields: [caminhaoId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
 
-   @@index([userId])
+  @@index([userId])
   @@index([caminhaoId])
 }
 
+// Registra quem enviou cada arquivo ao Cloudinary. O cadastro do documento recebe o publicId
+// pelo corpo da requisicao; sem este vinculo, um usuario poderia apontar para o arquivo de outro.
+model ArquivoEnviado {
+  id       Int    @id @default(autoincrement())
+  publicId String @unique
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
 
 enum TipoCombustivel {
   DIESEL_S10
@@ -128,26 +139,25 @@ model Abastecimento {
 
   dataAbastecimento DateTime @default(now())
 
-  latitude         Float?
-  longitude        Float?
-  localDescricao   String?
+  latitude          Float?
+  longitude         Float?
+  localDescricao    String?
   postoIdentificado String?
 
   imagemUrl  String?
   observacao String?
 
   userId Int
-  user   User @relation(fields: [userId], references: [id])
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   caminhaoId Int
-  caminhao   Caminhao @relation(fields: [caminhaoId], references: [id])
+  caminhao   Caminhao @relation(fields: [caminhaoId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([caminhaoId])
-
   @@map("abastecimentos")
 }
 
@@ -157,8 +167,8 @@ enum TipoCarga {
   GRANEL_LIQUIDO
   FRIGORIFICADA
   CONTEINER
-  GRANEL_PRESSURIZADO  
-  NEOGRANEL  
+  GRANEL_PRESSURIZADO
+  NEOGRANEL
   PERIGOSA_GERAL
   PERIGOSA_CONTEINERIZADA
   PERIGOSA_FRIGORIFICADA
@@ -167,9 +177,9 @@ enum TipoCarga {
 }
 
 model TabelaAntt {
-  id          Int        @id @default(autoincrement())
-  versaoId    Int
-  versao      VersaoAntt @relation(fields: [versaoId], references: [id])
+  id       Int        @id @default(autoincrement())
+  versaoId Int
+  versao   VersaoAntt @relation(fields: [versaoId], references: [id])
 
   numeroEixos    Int
   tipoCarga      TipoCarga
@@ -186,53 +196,52 @@ model TabelaAntt {
 }
 
 model SimulacaoFrete {
-  id        Int @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  origem    String
-  destino   String
+  origem  String
+  destino String
 
-  distanciaKm      Float
+  distanciaKm       Float
   pedagiosEstimados Float
 
-  consumoMedioKmL  Float
-  precoCombustivel Float
+  consumoMedioKmL   Float
+  precoCombustivel  Float
   litrosNecessarios Float
   custoCombustivel  Float
 
-  tipoCarga        TipoCarga
-  retornoVazio     Boolean @default(false)
-  altoDesempenho   Boolean @default(false)
+  tipoCarga      TipoCarga
+  retornoVazio   Boolean   @default(false)
+  altoDesempenho Boolean   @default(false)
 
-  valorMinimoAntt  Float
+  valorMinimoAntt      Float
   valorLiquidoEstimado Float
 
   percentualLucroDesejado Float?
   valorSugerido           Float?
 
-  userId     Int
-  user       User     @relation(fields: [userId], references: [id])
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   caminhaoId Int
-  caminhao   Caminhao @relation(fields: [caminhaoId], references: [id])
+  caminhao   Caminhao @relation(fields: [caminhaoId], references: [id], onDelete: Cascade)
 
-  createdAt  DateTime @default(now())
+  createdAt DateTime @default(now())
 
-   versaoAnttId Int
+  versaoAnttId Int
   versaoAntt   VersaoAntt @relation(fields: [versaoAnttId], references: [id])
 
   @@index([userId])
   @@index([caminhaoId])
   @@index([versaoAnttId])
-
   @@map("simulacoes_frete")
 }
 
 model VersaoAntt {
-  id           Int              @id @default(autoincrement())
-  resolucao    String           @unique
+  id           Int       @id @default(autoincrement())
+  resolucao    String    @unique
   vigenteDesde DateTime
   vigenteAte   DateTime?
-  criadoEm     DateTime         @default(now())
+  criadoEm     DateTime  @default(now())
 
   tabela     TabelaAntt[]
   simulacoes SimulacaoFrete[]
@@ -247,7 +256,7 @@ enum ComposicaoVeicular {
 
 model PasswordResetToken {
   id         Int      @id @default(autoincrement())
-  userId     Int      
+  userId     Int
   codigoHash String
   expiresAt  DateTime
   tentativas Int      @default(0)
@@ -260,29 +269,38 @@ model PasswordResetToken {
 }
 
 model TermoUso {
-  id          Int       @id @default(autoincrement())
-  versao      String    @unique         
-  conteudo    String                     
-  publicadoEm DateTime  @default(now())
-  ativo       Boolean   @default(false)  
-  aceites AceiteTermo[]
+  id          Int           @id @default(autoincrement())
+  versao      String        @unique
+  conteudo    String
+  publicadoEm DateTime      @default(now())
+  ativo       Boolean       @default(false)
+  aceites     AceiteTermo[]
 
   @@map("termos_uso")
 }
 
 model AceiteTermo {
-  id         Int      @id @default(autoincrement())
-  userId     Int
-  termoId    Int
-  aceitoEm   DateTime @default(now())
-  ip         String?
-  userAgent  String?
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  termoId   Int
+  aceitoEm  DateTime @default(now())
+  ip        String?
+  userAgent String?
 
-  user  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Preenchidos no momento da exclusao da conta. O aceite sobrevive ao titular para a defesa de
+  // direitos (item 13.2 do termo, art. 16 II da LGPD), e um aceite sem dono nao serviria para
+  // isso: provaria que alguem concordou, nunca quem. O CPF e guardado cifrado, como no cadastro.
+  titularNome  String?
+  titularEmail String?
+  titularCpf   String?
+  excluidoEm   DateTime?
+
+  user  User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   termo TermoUso @relation(fields: [termoId], references: [id])
 
-  @@unique([userId, termoId])   
+  @@unique([userId, termoId])
   @@index([userId])
+  @@index([excluidoEm])
   @@map("aceites_termo")
 }
 
@@ -311,8 +329,11 @@ model Lancamento {
   caminhaoId Int
   createdAt  DateTime            @default(now())
   updatedAt  DateTime            @updatedAt
-  usuario    User                @relation(fields: [userId], references: [id])
-  caminhao   Caminhao            @relation(fields: [caminhaoId], references: [id])
+  usuario    User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caminhao   Caminhao            @relation(fields: [caminhaoId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
+  @@index([caminhaoId])
+  @@index([data])
   @@map("lancamentos")
 }

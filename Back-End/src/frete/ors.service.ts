@@ -53,7 +53,7 @@ export class OrsService implements OnModuleInit {
 
     try {
       response = await fetch(
-        'https://api.openrouteservice.org/v2/directions/driving-hgv',
+        'https://api.heigit.org/openrouteservice/v2/directions/driving-hgv',
         {
           method: 'POST',
           headers: {
@@ -104,7 +104,7 @@ export class OrsService implements OnModuleInit {
 
   private async geocodificar(endereco: string): Promise<[number, number]> {
     const url =
-      'https://api.openrouteservice.org/geocode/search' +
+      'https://api.heigit.org/pelias/v1/search' +
       '?api_key=' + this.apiKey +
       '&text=' + encodeURIComponent(endereco) +
       '&boundary.country=BR&size=1';

@@ -32,6 +32,6 @@ name: frete - abre a calculadora e mostra o historico vazio
     visible: "DADOS DA VIAGEM"
     timeout: 30000
 - scrollUntilVisible:
-    element: "Nenhuma simulacao registrada"
+    element: "Nenhuma simulação registrada"
     direction: DOWN
     visibilityPercentage: 30

@@ -32,16 +32,20 @@ name: frete - recusa simulacao sem caminhao cadastrado
     visible: "DADOS DA VIAGEM"
     timeout: 30000
 - tapOn:
-    text: "Cidade, estado ou endereco"
+    text: "Cidade, estado ou endereço"
     index: 0
 - inputText: "Goiania, GO"
 - runFlow: ../_comum/fechar-teclado.yaml
 - tapOn:
-    text: "Cidade, estado ou endereco"
+    text: "Cidade, estado ou endereço"
     index: 1
 - inputText: "Brasilia, DF"
 - runFlow: ../_comum/fechar-teclado.yaml
-- tapOn: "Ex: 6.29"
+- scrollUntilVisible:
+    element: "Ex: 6,29"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Ex: 6,29"
 - inputText: "6,29"
 - runFlow: ../_comum/fechar-teclado.yaml
 - scrollUntilVisible:

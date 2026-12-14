@@ -1,11 +1,15 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { TipoCarga, TipoCombustivel } from '@prisma/client';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getStorageToken } from '@nestjs/throttler';
 import * as request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { clearDatabase, createTruck, registerAndLogin,
+import {
+  clearDatabase,
+  configurarComoProducao,
+  createTruck,
+  registerAndLogin,
   semLimiteDeRequisicoes,
 } from './e2e.utils';
 
@@ -21,14 +25,7 @@ describe('Isolamento entre usuarios (e2e)', () => {
       .useValue(semLimiteDeRequisicoes).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        stopAtFirstError: true,
-      }),
-    );
+    configurarComoProducao(app);
     await app.init();
     await app.listen(0);
 
@@ -207,9 +204,58 @@ describe('Isolamento entre usuarios (e2e)', () => {
     expect(doDono.body[0].nome).toBe('CRLV');
   });
 
+  const registrarEnvio = async (email: string, publicId: string) => {
+    const dono = await prisma.user.findUnique({ where: { email } });
+    await prisma.arquivoEnviado.create({ data: { publicId, userId: dono!.id } });
+  };
+
+  it('nao deve aceitar documento apontando para arquivo enviado por outro usuario', async () => {
+    const dono = await registerAndLogin(app, '940011');
+    const intruso = await registerAndLogin(app, '940012');
+    await registrarEnvio(dono.user.email, 'rodabem/arquivo-do-dono');
+
+    await request(app.getHttpServer())
+      .post('/documentos')
+      .set('Authorization', `Bearer ${intruso.token}`)
+      .send({
+        nome: 'CNH',
+        numero: '111222333',
+        dataEmissao: new Date(Date.now() - 365 * 86400000).toISOString(),
+        dataVencimento: new Date(Date.now() + 365 * 86400000).toISOString(),
+        publicId: 'rodabem/arquivo-do-dono',
+      })
+      .expect(403);
+  });
+
+  it('nao deve aceitar troca do arquivo por um enviado por outro usuario', async () => {
+    const dono = await registerAndLogin(app, '940013');
+    const intruso = await registerAndLogin(app, '940014');
+    await registrarEnvio(dono.user.email, 'rodabem/arquivo-do-dono-2');
+    await registrarEnvio(intruso.user.email, 'rodabem/arquivo-do-intruso');
+
+    const criado = await request(app.getHttpServer())
+      .post('/documentos')
+      .set('Authorization', `Bearer ${intruso.token}`)
+      .send({
+        nome: 'CNH',
+        numero: '444555666',
+        dataEmissao: new Date(Date.now() - 365 * 86400000).toISOString(),
+        dataVencimento: new Date(Date.now() + 365 * 86400000).toISOString(),
+        publicId: 'rodabem/arquivo-do-intruso',
+      })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .put(`/documentos/${criado.body.documento.id}`)
+      .set('Authorization', `Bearer ${intruso.token}`)
+      .send({ publicId: 'rodabem/arquivo-do-dono-2' })
+      .expect(403);
+  });
+
   it('nao deve entregar o arquivo do documento de outro usuario', async () => {
     const dono = await registerAndLogin(app, '940001');
     const intruso = await registerAndLogin(app, '940002');
+    await registrarEnvio(dono.user.email, 'rodabem/cnh-do-dono');
 
     const criado = await request(app.getHttpServer())
       .post('/documentos')
