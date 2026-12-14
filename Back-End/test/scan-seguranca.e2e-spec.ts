@@ -28,7 +28,7 @@ describe('Scan - seguranca (e2e)', () => {
   };
 
   const arquivoRecebido = (dublê: typeof scanCaminhao) =>
-    dublê.processarDocumento.mock.calls[0]?.[0];
+    dublê.processarDocumento.mock.calls[0]?.[1];
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({

@@ -31,6 +31,7 @@ export async function clearDatabase(
   await prisma.lancamento.deleteMany();
   await prisma.abastecimento.deleteMany();
   await prisma.documento.deleteMany();
+  await prisma.arquivoEnviado.deleteMany();
   await prisma.caminhao.deleteMany();
   await prisma.tokenBlackList.deleteMany();
   await prisma.aceiteTermo.deleteMany();

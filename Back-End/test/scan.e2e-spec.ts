@@ -121,6 +121,7 @@ describe('Scan de documentos (e2e)', () => {
         .expect(201);
 
       expect(scanCaminhao.processarDocumento).toHaveBeenCalledWith(
+        expect.any(Number),
         expect.objectContaining({
           originalname: 'crlv.jpg',
           mimetype: 'image/jpeg',
@@ -219,6 +220,7 @@ describe('Scan de documentos (e2e)', () => {
         .expect(201);
 
       expect(scanDocumento.processarDocumento).toHaveBeenCalledWith(
+        expect.any(Number),
         expect.objectContaining({ mimetype: 'application/pdf' }),
       );
     });

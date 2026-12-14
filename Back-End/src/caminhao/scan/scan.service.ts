@@ -16,7 +16,7 @@ export class ScanService {
     private cloudinaryService: CloudinaryService,
   ) {}
 
-  async processarDocumento(file: any) {
+  async processarDocumento(userId: number, file: any) {
     if (!file) {
       throw new BadRequestException('Nenhum arquivo enviado.');
     }
@@ -47,6 +47,7 @@ export class ScanService {
       const resultado = await this.cloudinaryService.uploadFile(
         file.buffer,
         file.originalname,
+        userId,
       );
       publicId = resultado.publicId;
     } catch {

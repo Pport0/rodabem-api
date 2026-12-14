@@ -39,6 +39,8 @@ export class DocumentoService {
       throw new BadRequestException('Data de vencimento inválida');
     }
 
+    await this.exigirArquivoProprio(userId, publicId);
+
     if (caminhaoId) {
       const caminhao = await this.prisma.caminhao.findUnique({
         where: { id: caminhaoId },
@@ -118,6 +120,21 @@ export class DocumentoService {
     return this.cloudinaryService.getSignedUrl(doc.publicId, 300);
   }
 
+
+  // O publicId chega pelo corpo da requisicao. Sem conferir quem o enviou, bastaria apontar para
+  // o arquivo de outra pessoa: a rota do arquivo so pergunta se o documento e seu, e seria.
+  private async exigirArquivoProprio(userId: number, publicId?: string | null) {
+    if (!publicId) return;
+
+    const enviado = await this.prisma.arquivoEnviado.findUnique({
+      where: { publicId },
+    });
+
+    if (!enviado || enviado.userId !== userId) {
+      throw new ForbiddenException('Arquivo não pertence a este usuário.');
+    }
+  }
+
   async update(userId: number, id: number, data: UpdateDocumentoDto) {
     const doc = await this.prisma.documento.findUnique({ where: { id } });
 
@@ -134,6 +151,8 @@ export class DocumentoService {
         );
       }
     }
+
+    await this.exigirArquivoProprio(userId, data.publicId);
 
     const emissaoFinal = data.dataEmissao
       ? new Date(data.dataEmissao)
@@ -157,6 +176,21 @@ export class DocumentoService {
           : undefined,
       },
     });
+
+    // Arquivo substituido nao pode continuar no Cloudinary: ninguem mais aponta para ele,
+    // e ele seguiria acessivel por URL assinada para quem tivesse guardado o publicId.
+    if (data.publicId && doc.publicId && data.publicId !== doc.publicId) {
+      try {
+        await this.cloudinaryService.deleteFile(doc.publicId);
+      } catch (err: unknown) {
+        this.logger.warn(
+          'Nao foi possivel remover o arquivo substituido (publicId: ' +
+            doc.publicId +
+            '): ' +
+            (err instanceof Error ? err.message : 'erro desconhecido'),
+        );
+      }
+    }
 
     return this.formatDocumento(updated);
   }

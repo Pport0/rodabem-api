@@ -52,7 +52,7 @@ describe('ScanService', () => {
     sobrescreve: Partial<Express.Multer.File> = {},
   ) => {
     ocrRetorna(texto);
-    return service.processarDocumento(arquivo(sobrescreve));
+    return service.processarDocumento(7, arquivo(sobrescreve));
   };
 
   const textoCompleto =
@@ -92,27 +92,27 @@ describe('ScanService', () => {
         .mocked(fromBuffer)
         .mockReturnValue(jest.fn().mockResolvedValue({ path: '/tmp/x.jpg' }) as any);
 
-      await expect(service.processarDocumento(arquivo({ buffer }))).resolves.toBeDefined();
+      await expect(service.processarDocumento(7, arquivo({ buffer }))).resolves.toBeDefined();
     });
 
     it.each([
       ['GIF', CONTEUDO.gif],
       ['texto sem formato reconhecivel', CONTEUDO.texto],
     ])('deve recusar conteudo %s', async (_, buffer) => {
-      await expect(service.processarDocumento(arquivo({ buffer }))).rejects.toThrow(
+      await expect(service.processarDocumento(7, arquivo({ buffer }))).rejects.toThrow(
         BadRequestException,
       );
     });
 
     it('deve decidir pelo conteudo, nao pelo tipo declarado pelo cliente', async () => {
       await expect(
-        service.processarDocumento(
+        service.processarDocumento(7, 
           arquivo({ mimetype: 'image/jpeg', buffer: CONTEUDO.gif }),
         ),
       ).rejects.toThrow(BadRequestException);
 
       await expect(
-        service.processarDocumento(
+        service.processarDocumento(7, 
           arquivo({ mimetype: 'application/octet-stream', buffer: CONTEUDO.png }),
         ),
       ).resolves.toBeDefined();
@@ -120,7 +120,7 @@ describe('ScanService', () => {
 
     it('deve informar os formatos aceitos ao recusar', async () => {
       await expect(
-        service.processarDocumento(arquivo({ buffer: CONTEUDO.texto })),
+        service.processarDocumento(7, arquivo({ buffer: CONTEUDO.texto })),
       ).rejects.toThrow('Formatos aceitos: PDF, JPG, JPEG, PNG.');
     });
 
@@ -128,17 +128,17 @@ describe('ScanService', () => {
       const MB = 1024 * 1024;
 
       await expect(
-        service.processarDocumento(arquivo({ size: 12 * MB })),
+        service.processarDocumento(7, arquivo({ size: 12 * MB })),
       ).resolves.toBeDefined();
 
       await expect(
-        service.processarDocumento(arquivo({ size: 12 * MB + 1 })),
+        service.processarDocumento(7, arquivo({ size: 12 * MB + 1 })),
       ).rejects.toThrow(BadRequestException);
     });
 
     it('nao deve chamar o OCR quando o formato e invalido', async () => {
       await expect(
-        service.processarDocumento(arquivo({ buffer: CONTEUDO.texto })),
+        service.processarDocumento(7, arquivo({ buffer: CONTEUDO.texto })),
       ).rejects.toThrow(BadRequestException);
 
       expect(Tesseract.createWorker).not.toHaveBeenCalled();
@@ -146,7 +146,7 @@ describe('ScanService', () => {
 
     it('nao deve enviar o arquivo ao cloudinary quando excede o tamanho', async () => {
       await expect(
-        service.processarDocumento(arquivo({ size: 20 * 1024 * 1024 })),
+        service.processarDocumento(7, arquivo({ size: 20 * 1024 * 1024 })),
       ).rejects.toThrow(BadRequestException);
 
       expect(cloudinaryService.uploadFile).not.toHaveBeenCalled();
@@ -183,7 +183,7 @@ describe('ScanService', () => {
     it('deve devolver campos vazios quando o reconhecimento falha', async () => {
       worker.recognize.mockRejectedValue(new Error('tesseract quebrou'));
 
-      const resultado = await service.processarDocumento(arquivo());
+      const resultado = await service.processarDocumento(7, arquivo());
 
       expect(resultado.dadosExtraidos).toEqual(semCampos);
     });
@@ -193,7 +193,7 @@ describe('ScanService', () => {
         .mocked(Tesseract.createWorker)
         .mockRejectedValue(new Error('sem memoria'));
 
-      const resultado = await service.processarDocumento(arquivo());
+      const resultado = await service.processarDocumento(7, arquivo());
 
       expect(resultado.dadosExtraidos).toEqual(semCampos);
     });
@@ -203,7 +203,7 @@ describe('ScanService', () => {
         .mocked(fromBuffer)
         .mockReturnValue(jest.fn().mockRejectedValue(new Error('pdf corrompido')) as any);
 
-      const resultado = await service.processarDocumento(
+      const resultado = await service.processarDocumento(7, 
         arquivo({ mimetype: 'application/pdf' }),
       );
 
@@ -213,7 +213,7 @@ describe('ScanService', () => {
     it('nao deve interromper o cadastro quando o OCR falha', async () => {
       worker.recognize.mockRejectedValue(new Error('tesseract quebrou'));
 
-      const resultado = await service.processarDocumento(arquivo());
+      const resultado = await service.processarDocumento(7, arquivo());
 
       expect(resultado.publicId).toBe('rodabem/crlv');
     });
@@ -222,7 +222,7 @@ describe('ScanService', () => {
       jest.mocked(fs.existsSync).mockReturnValue(true);
       worker.recognize.mockRejectedValue(new Error('tesseract quebrou'));
 
-      await service.processarDocumento(arquivo());
+      await service.processarDocumento(7, arquivo());
 
       expect(fs.unlinkSync).toHaveBeenCalled();
     });

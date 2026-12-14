@@ -23,11 +23,11 @@ export class CaminhaoController {
   @UseGuards(JwtAuthGuard)
   @Post('scan')
   @UseInterceptors(FileInterceptor('documento'))
-  async scan(@UploadedFile() file: any) {
+  async scan(@Req() req, @UploadedFile() file: any) {
     if (!file) {
       throw new BadRequestException('Nenhum arquivo enviado.');
     }
-    return this.scanService.processarDocumento(file);
+    return this.scanService.processarDocumento(req.user.userId, file);
   }
 
   @UseGuards(JwtAuthGuard)

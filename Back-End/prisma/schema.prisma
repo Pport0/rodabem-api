@@ -43,6 +43,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
   aceitesTermo        AceiteTermo[]
   lancamentos         Lancamento[]
+  arquivosEnviados    ArquivoEnviado[]
 
   @@map("usuarios")
 }
@@ -104,6 +105,20 @@ model Documento {
 
   @@index([userId])
   @@index([caminhaoId])
+}
+
+// Registra quem enviou cada arquivo ao Cloudinary. O cadastro do documento recebe o publicId
+// pelo corpo da requisicao; sem este vinculo, um usuario poderia apontar para o arquivo de outro.
+model ArquivoEnviado {
+  id       Int    @id @default(autoincrement())
+  publicId String @unique
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 enum TipoCombustivel {
