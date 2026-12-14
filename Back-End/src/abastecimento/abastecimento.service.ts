@@ -179,6 +179,7 @@ export class AbastecimentoService {
         quilometragem: true,
         tipoCombustivel: true,
         precoPorLitro: true,
+        observacao: true,
       },
     });
 

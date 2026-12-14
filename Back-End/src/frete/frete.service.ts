@@ -232,12 +232,21 @@ export class FreteService {
         resolucao: versaoAtual.resolucao,
         vigenteDesde: versaoAtual.vigenteDesde,
       },
-      aviso: (() => {
+      ...(() => {
+        const avisos: string[] = [];
         if (eixosFallback)
-          return `Coeficiente calculado com base em ${eixosUsados} eixos (Art. 5º § 5º ${versaoAtual.resolucao}) — tabela ANTT não prevê ${caminhao.numeroEixos} eixos para este tipo de carga.`;
-        if (abaixoMinimoAntt) return 'O valor mínimo da ANTT não cobre os custos estimados desta viagem.';
-        if (sugeridoAbaixoDoMinimo) return 'O valor sugerido está abaixo do piso mínimo da ANTT.';
-        return null;
+          avisos.push(
+            `Coeficiente calculado com base em ${eixosUsados} eixos (Art. 5º § 5º ${versaoAtual.resolucao}) — tabela ANTT não prevê ${caminhao.numeroEixos} eixos para este tipo de carga.`,
+          );
+        if (abaixoMinimoAntt)
+          avisos.push(
+            'O valor mínimo da ANTT não cobre os custos estimados desta viagem.',
+          );
+        if (sugeridoAbaixoDoMinimo)
+          avisos.push(
+            'O valor sugerido está abaixo do piso mínimo da ANTT. A contratação de frete abaixo do piso é vedada pela Política Nacional de Pisos Mínimos do Transporte Rodoviário de Cargas.',
+          );
+        return { avisos, aviso: avisos[0] ?? null };
       })(),
     };
   }
