@@ -2,7 +2,9 @@ import { INestApplication } from '@nestjs/common';
 import { PrismaService } from '../src/prisma/prisma.service';
 import * as request from 'supertest';
 
-export const VERSAO_TERMO = '1.0';
+// Numero proprio de bancada. Usar "1.0" faria o texto de mentira disputar a versao publicada de
+// verdade, e a trava de publicacao recusaria o seed por tentar trocar o conteudo dela.
+export const VERSAO_TERMO = '0.0-bancada';
 
 export async function publicarTermoVigente(prisma: PrismaService) {
   const termo = await prisma.termoUso.upsert({

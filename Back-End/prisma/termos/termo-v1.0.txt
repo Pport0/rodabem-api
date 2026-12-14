@@ -1,0 +1,191 @@
+TERMO DE USO, RESPONSABILIDADE E POLÍTICA DE PRIVACIDADE DO RODABEM
+
+Versão 1.0 – vigente a partir de 28/10/2026
+
+Leia este documento com atenção. Ao marcar a caixa de aceite e criar sua conta, ou ao aceitar esta versão depois de entrar no aplicativo, você declara que leu, entendeu e concorda com as condições abaixo. Se não concordar, não utilize o aplicativo; você pode sair ou excluir sua conta a qualquer momento.
+
+Este documento trata de dois assuntos, em partes separadas: a Parte I, sobre as regras de uso do aplicativo e as responsabilidades de cada parte; e a Parte II, sobre como os seus dados pessoais são tratados, conforme a Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais – LGPD).
+
+1. QUEM SOMOS
+
+1.1. O RodaBem é um aplicativo de apoio à gestão do caminhoneiro autônomo, desenvolvido como Projeto Integrador do curso de Engenharia de Software da Universidade Evangélica de Goiás (UniEVANGÉLICA) pela equipe responsável pelo projeto ("equipe RodaBem", "nós").
+
+1.2. Para dúvidas, solicitações ou exercício dos seus direitos, entre em contato pelo e-mail rodabem.notificacoes@gmail.com.
+
+1.3. O uso do aplicativo é gratuito.
+
+PARTE I – TERMO DE USO E RESPONSABILIDADE
+
+2. O QUE O APLICATIVO OFERECE
+
+2.1. O RodaBem permite: cadastrar sua conta e seu caminhão; cadastrar documentos do veículo e do motorista e receber alertas de vencimento; registrar abastecimentos e acompanhar a média de consumo; simular fretes com base no piso mínimo definido pela Agência Nacional de Transportes Terrestres (ANTT), nos custos da viagem e no lucro desejado; e consultar postos de combustível próximos.
+
+2.2. Algumas funções usam leitura automática de imagens (reconhecimento óptico de caracteres – OCR), para preencher dados a partir de fotos de documentos e do hodômetro, e a localização do aparelho, para sugerir postos próximos.
+
+3. NATUREZA DAS INFORMAÇÕES: SUGESTÃO, NÃO GARANTIA
+
+3.1. Os resultados apresentados pelo aplicativo são calculados a partir das informações que você mesmo fornece, como quilometragem, preço do combustível, litros abastecidos, pedágios e datas de vencimento de documentos. Se uma informação estiver errada ou incompleta, o resultado também estará. Em outras palavras, os cálculos do RodaBem são uma ajuda, não uma garantia.
+
+3.2. Simulação de frete. O piso mínimo, os custos e o valor sugerido de cobrança são estimativas de referência, calculadas com base na tabela da ANTT carregada no aplicativo e na rota obtida por serviço de mapas. Os coeficientes da ANTT são reajustados periodicamente e podem não refletir, no momento da consulta, o último ato publicado. O valor sugerido não substitui a consulta à regulamentação oficial nem a negociação do frete, e a decisão sobre o valor cobrado é sempre sua. A contratação de frete abaixo do piso mínimo é vedada pela Política Nacional de Pisos Mínimos do Transporte Rodoviário de Cargas (Lei nº 13.703/2018).
+
+3.3. Média de consumo. A média é calculada a partir da diferença entre as quilometragens e dos litros que você registra. Registros incompletos ou incorretos geram médias incorretas.
+
+3.4. Alertas de vencimento. Os alertas dependem de você cadastrar os documentos com as datas corretas e de manter a permissão de notificações ativa no aparelho. Os avisos são agendados no próprio aparelho e podem aparecer mesmo com o aplicativo fechado, sem envio dos seus dados a serviços de notificação; não enviamos aviso por e-mail, SMS ou mensagem. A entrega não é garantida, pois depende de o aparelho estar ligado, das configurações dele e da permissão concedida. O alerta é um lembrete de apoio, não substitui o seu próprio controle dos prazos legais, e a responsabilidade por manter os documentos válidos é sua.
+
+3.5. Leitura automática (OCR). Os dados extraídos de fotos podem conter erros e devem ser conferidos por você antes de salvar. O aplicativo nunca grava um dado lido automaticamente sem a sua confirmação.
+
+3.6. Postos e preços. Os postos sugeridos vêm de uma base pública de mapas e podem estar incompletos ou desatualizados. Os preços exibidos, quando disponíveis, são os informados nos abastecimentos registrados por usuários do aplicativo, podem estar desatualizados ou divergir dos preços praticados e não constituem oferta do posto. Confirme sempre o preço no próprio posto antes de abastecer.
+
+4. SUAS RESPONSABILIDADES
+
+4.1. Você se compromete a:
+
+a) fornecer informações verdadeiras, completas e atualizadas, e cadastrar apenas documentos e veículos seus ou que esteja autorizado a gerenciar. A inserção de informações falsas é de sua exclusiva responsabilidade;
+
+b) manter sua senha em sigilo e não compartilhar sua conta. Atividades realizadas com o seu login são de sua responsabilidade;
+
+c) usar o aplicativo apenas para fins lícitos e não tentar acessar dados de outros usuários, burlar mecanismos de segurança ou sobrecarregar o sistema;
+
+d) NÃO utilizar o aplicativo enquanto estiver dirigindo. Registre abastecimentos e faça consultas somente com o veículo parado e em local seguro, conforme o Código de Trânsito Brasileiro (Lei nº 9.503/1997);
+
+e) conferir os resultados apresentados antes de tomar decisões financeiras ou operacionais com base neles.
+
+4.2. Você deve ter 18 anos ou mais para criar uma conta.
+
+5. LIMITES DA NOSSA RESPONSABILIDADE
+
+5.1. Na máxima extensão permitida pela legislação aplicável, inclusive o Código de Defesa do Consumidor (Lei nº 8.078/1990), a equipe RodaBem não se responsabiliza por:
+
+a) informações falsas, incorretas, incompletas ou desatualizadas inseridas pelo usuário, bem como pelos resultados, cálculos e prejuízos decorrentes delas, que são de responsabilidade exclusiva de quem as inseriu;
+
+b) alertas, avisos ou notificações que não forem enviados, exibidos ou recebidos, qualquer que seja o motivo, inclusive falha de conexão, configuração do aparelho, aplicativo fechado ou cadastro incompleto de documentos e datas;
+
+c) divergências entre os preços de combustível exibidos no aplicativo e os efetivamente praticados pelos postos, uma vez que os preços são informados pelos próprios usuários e podem estar desatualizados ou incorretos;
+
+d) diferenças entre os valores calculados na simulação de frete e os valores oficiais vigentes da ANTT;
+
+e) decisões tomadas pelo usuário com base nas estimativas, sugestões e alertas do aplicativo, que têm caráter informativo (item 3);
+
+f) multas, autuações ou impedimentos decorrentes de documentos vencidos ou irregulares;
+
+g) indisponibilidade temporária do aplicativo ou de serviços de terceiros dos quais ele depende, como o serviço de mapas e rotas, de armazenamento de arquivos e de envio de e-mail.
+
+5.2. Nada neste termo afasta direitos que a lei garante ao usuário.
+
+6. DISPONIBILIDADE, ALTERAÇÕES E ENCERRAMENTO
+
+6.1. O aplicativo é oferecido como está, podendo passar por manutenções, correções e mudanças de funcionalidades, inclusive por se tratar de um projeto em desenvolvimento acadêmico.
+
+6.2. Podemos suspender ou encerrar contas usadas em desacordo com este termo.
+
+6.3. Você pode excluir sua conta a qualquer momento pelo próprio aplicativo, observado o item 13.
+
+7. ALTERAÇÕES DESTE DOCUMENTO
+
+7.1. Este documento pode ser atualizado. Cada versão recebe um número e uma data, e o conteúdo de uma versão publicada não é alterado: qualquer mudança gera uma versão nova.
+
+7.2. Quando uma nova versão for publicada, o aplicativo solicitará o seu aceite antes de você continuar a usá-lo. Se você não concordar, poderá sair ou excluir sua conta. O histórico das versões que você aceitou fica registrado.
+
+PARTE II – POLÍTICA DE PRIVACIDADE (LGPD)
+
+8. QUEM TRATA OS SEUS DADOS
+
+8.1. A equipe RodaBem é a responsável pelos seus dados pessoais tratados no aplicativo (controladora, nos termos do art. 5º, VI, da LGPD).
+
+8.2. Encarregado pelo tratamento de dados pessoais (art. 41 da LGPD): os responsáveis da equipe RodaBem, pelo e-mail rodabem.notificacoes@gmail.com.
+
+9. QUAIS DADOS TRATAMOS E POR QUÊ Para cada tipo de dado, indicamos para que ele é usado (finalidade) e a justificativa prevista na LGPD que permite esse uso (base legal).
+
+9.1. Dados de cadastro e acesso: nome, e-mail, telefone (opcional), CPF e senha. Finalidade: identificar você, permitir o login, evitar cadastros duplicados e enviar o código de recuperação de senha. Base legal: execução de contrato (art. 7º, V, da LGPD). O CPF é armazenado de forma criptografada, e a senha é guardada de forma embaralhada e irreversível (hash), de modo que nem a equipe consegue lê-la.
+
+9.2. Dados do caminhão: placa, RENAVAM, chassi, modelo, número de eixos e demais dados do CRLV. Finalidade: gerenciar o veículo e calcular a simulação de frete. Base legal: execução de contrato (art. 7º, V).
+
+9.3. Documentos e suas imagens (como CNH, CRLV e certificados) e datas de emissão e vencimento. Finalidade: controlar vencimentos e permitir o cadastro assistido por leitura automática. Base legal: execução de contrato (art. 7º, V). A leitura automática é feita no próprio servidor do RodaBem, sem envio das imagens a serviços de inteligência artificial de terceiros.
+
+9.4. Abastecimentos: data, tipo de combustível, preço por litro, litros, valor total, quilometragem e posto. Finalidade: calcular a média de consumo, acompanhar seus custos e, de forma agregada e sem identificação de quem registrou, exibir o último preço informado em cada posto aos demais usuários. Base legal: execução de contrato (art. 7º, V) e, no caso do preço exibido de forma agregada, legítimo interesse (art. 7º, IX), isto é, um uso que beneficia os usuários do serviço sem identificar quem informou o preço.
+
+9.5. Localização do aparelho, apenas no momento do registro de um abastecimento e somente se você permitir. Finalidade: registrar o local do abastecimento e sugerir os postos mais próximos. Base legal: consentimento (art. 7º, I), dado pela permissão de localização do aparelho, que pode ser revogada a qualquer momento nas configurações do celular, sem impedir o uso do aplicativo.
+
+9.6. Origem, destino e pedágios das simulações de frete. Finalidade: calcular a rota, a distância e os valores da simulação e manter o seu histórico. Base legal: execução de contrato (art. 7º, V).
+
+9.7. Registro do aceite deste documento: versão aceita, data e hora (do servidor), endereço IP e modelo do aparelho e do aplicativo utilizados (user-agent). Se você excluir sua conta, este registro é mantido pelo prazo do item 13.2, acompanhado do seu nome, e-mail e CPF, sem os quais ele não serviria para comprovar quem aceitou. Finalidade: comprovar que você foi informado e concordou com estas condições. Base legal: exercício regular de direitos (art. 7º, VI).
+
+9.8. Dados técnicos de segurança, como tokens de sessão encerrados e tentativas de acesso. Finalidade: proteger sua conta, impedir o reuso de sessões encerradas e limitar tentativas de invasão. Base legal: legítimo interesse (art. 7º, IX).
+
+9.9. Não vendemos seus dados nem os utilizamos para publicidade ou criação de perfis comerciais. Também não tratamos dados pessoais sensíveis, como dados de saúde, religião, opinião política ou biometria (art. 5º, II, da LGPD).
+
+10. COM QUEM COMPARTILHAMOS
+
+10.1. Para funcionar, o aplicativo utiliza serviços de terceiros, que tratam os dados em nosso nome (operadores) e apenas para executar o serviço:
+
+a) Cloudinary: armazenamento das imagens e arquivos de documentos que você envia;
+
+b) OpenRouteService: cálculo de rotas, que recebe a origem e o destino das simulações, e busca de postos próximos, que recebe as coordenadas do aparelho no momento do abastecimento;
+
+c) provedor de envio de e-mail: envio do código de recuperação de senha;
+
+d) provedor de hospedagem do servidor e do banco de dados do aplicativo.
+
+10.2. Alguns desses serviços guardam dados em servidores fora do Brasil (transferência internacional de dados). Isso é feito apenas para executar o serviço que você utiliza, nos termos do art. 33 da LGPD.
+
+10.3. Seus dados também poderão ser fornecidos a autoridades, quando houver obrigação legal ou ordem judicial.
+
+11. COMO PROTEGEMOS
+
+11.1. Adotamos, entre outras, as seguintes medidas: criptografia do CPF; senhas guardadas de forma irreversível; sessões de acesso com prazo de validade, encerradas no logout e na troca de senha; isolamento dos dados, de modo que cada usuário só acessa os próprios registros; limite de tentativas de login; validação dos arquivos enviados; e código de recuperação de senha de uso único e com prazo de validade.
+
+11.2. Nenhum sistema é totalmente imune a incidentes. Se ocorrer um incidente de segurança que possa acarretar risco ou dano relevante, você e a Autoridade Nacional de Proteção de Dados (ANPD) serão comunicados, nos termos do art. 48 da LGPD.
+
+12. SEUS DIREITOS (ART. 18 DA LGPD)
+
+12.1. Os dados são seus. Você pode, a qualquer momento:
+
+a) confirmar a existência de tratamento e acessar seus dados, pelas telas do próprio aplicativo;
+
+b) corrigir dados incompletos, inexatos ou desatualizados, pela edição do perfil e dos demais registros;
+
+c) solicitar que dados desnecessários ou excessivos sejam apagados, bloqueados ou transformados em dados que não identifiquem você (anonimização);
+
+d) solicitar uma cópia dos seus dados para levá-los a outro serviço (portabilidade);
+
+e) solicitar a eliminação dos dados tratados com base no consentimento e revogar o consentimento, como ao desativar a permissão de localização;
+
+f) obter informação sobre com quem seus dados são compartilhados (item 10);
+
+g) excluir sua conta pelo próprio aplicativo.
+
+12.2. Os pedidos que não puderem ser feitos diretamente no aplicativo podem ser enviados ao encarregado (item 8.2) e serão respondidos nos prazos da LGPD. Você também pode apresentar reclamação à ANPD.
+
+13. POR QUANTO TEMPO GUARDAMOS
+
+13.1. Seus dados são mantidos enquanto sua conta estiver ativa.
+
+13.2. Ao excluir um documento, o arquivo correspondente também é excluído do serviço de armazenamento. Ao excluir sua conta, seus dados são apagados, com as seguintes exceções, previstas no art. 16 da LGPD:
+
+a) o registro dos aceites deste documento (item 9.7), mantido pelo prazo de até 5 (cinco) anos após a exclusão, exclusivamente para a defesa de direitos em eventual processo judicial, administrativo ou arbitral;
+
+b) dados que precisem ser mantidos por obrigação legal ou ordem judicial.
+
+14. MENORES DE IDADE
+
+14.1. O RodaBem é destinado a maiores de 18 anos. Não coletamos intencionalmente dados de crianças e adolescentes. Caso identifiquemos uma conta de menor de idade, ela será excluída.
+
+15. LEGISLAÇÃO E FORO
+
+15.1. Este documento é regido pelas leis brasileiras, em especial a Lei nº 13.709/2018 (LGPD), a Lei nº 12.965/2014 (Marco Civil da Internet) e a Lei nº 8.078/1990 (Código de Defesa do Consumidor).
+
+15.2. Fica eleito o foro do domicílio do usuário para dirimir eventuais controvérsias.
+
+DECLARAÇÃO DE ACEITE Ao marcar "Li e aceito o Termo de Uso, Responsabilidade e Política de Privacidade", declaro que:
+
+• li e compreendi este documento;
+
+• entendo que os cálculos, sugestões e alertas do RodaBem são informativos e dependem dos dados que eu forneço;
+
+• estou ciente de que o RodaBem não se responsabiliza por notificações não enviadas, por informações falsas inseridas pelos usuários nem por divergências nos preços de combustível exibidos;
+
+• sou responsável pela veracidade das informações que cadastro e pelas decisões que tomo com base nelas;
+
+• estou ciente do tratamento dos meus dados pessoais descrito na Parte II.
+
+☐ Li e aceito o Termo de Uso, Responsabilidade e Política de Privacidade do RodaBem.

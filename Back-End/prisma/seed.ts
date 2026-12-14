@@ -1,10 +1,12 @@
 import { PrismaClient } from '@prisma/client';
 import { seedAntt } from './seeds/antt.seed';
+import { seedTermo } from './seeds/termo.seed';
 
 const prisma = new PrismaClient();
 
 async function main() {
   await seedAntt();
+  await seedTermo();
 }
 
 main()
