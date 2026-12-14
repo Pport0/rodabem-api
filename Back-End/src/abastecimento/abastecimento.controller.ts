@@ -16,6 +16,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AbastecimentoService } from './abastecimento.service';
+import { RelatorioAbastecimentoQueryDto } from './dto/relatorio-query.dto';
 import { CreateAbastecimentoDto } from './dto/create-abastecimento.dto';
 import { UpdateAbastecimentoDto } from './dto/update-abastecimento.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -38,7 +39,11 @@ export class AbastecimentoController {
   }
 
   @Post('scan')
-  @UseInterceptors(FileInterceptor('imagem'))
+  @UseInterceptors(
+    FileInterceptor('imagem', {
+      limits: { fileSize: 12 * 1024 * 1024, files: 1 },
+    }),
+  )
   async scan(@UploadedFile() file: any) {
     if (!file) {
       throw new BadRequestException('Nenhuma imagem enviada.');
@@ -57,11 +62,8 @@ export class AbastecimentoController {
   }
 
   @Get('relatorio')
-  relatorio(
-    @Req() req,
-    @Query('dataInicio') dataInicio: string,
-    @Query('dataFim') dataFim: string,
-  ) {
+  relatorio(@Req() req, @Query() query: RelatorioAbastecimentoQueryDto) {
+    const { dataInicio, dataFim } = query;
     return this.abastecimentoService.relatorio(req.user.userId, dataInicio, dataFim);
   }
 

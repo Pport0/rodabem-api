@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import { ArquivoGrandeFilter } from './common/filters/arquivo-grande.filter';
 
 async function bootstrap() {
   process.on('uncaughtException', (error) => {
@@ -21,6 +22,8 @@ async function bootstrap() {
       stopAtFirstError: true,
     }),
   );
+
+  app.useGlobalFilters(new ArquivoGrandeFilter());
 
   app.enableCors({
     origin: true,
