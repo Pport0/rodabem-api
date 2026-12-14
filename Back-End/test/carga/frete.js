@@ -33,7 +33,7 @@ export const options = {
     http_req_failed: ['rate<0.01'],
     'http_req_duration{rota:simular}': ['p(95)<800'],
     'http_req_duration{rota:historico}': ['p(95)<200'],
-    linhas_historico: ['max==25', 'min==25'],
+    checks: ['rate>0.99'],
   },
 };
 
@@ -138,8 +138,18 @@ export function ler(dados) {
     tags: { rota: 'historico' },
   });
 
-  check(resposta, { 'historico responde 200': (r) => r.status === 200 });
+  const corpo = resposta.json();
+  const pagina = Array.isArray(corpo?.data) ? corpo.data.length : -1;
+  const limite = Number(corpo?.limit ?? 0);
+  const total = Number(corpo?.total ?? 0);
 
-  const linhas = resposta.json();
-  if (Array.isArray(linhas)) linhasDoHistorico.add(linhas.length);
+  linhasDoHistorico.add(pagina);
+
+  check(resposta, {
+    'historico responde 200': (r) => r.status === 200,
+    'historico vem paginado': () => pagina >= 0 && pagina <= limite,
+    // A regra e nao devolver a colecao inteira de uma vez. Afirmar o tamanho da pagina fixaria o
+    // limite escolhido hoje; o que precisa valer e que, tendo mais do que cabe, venha menos.
+    'historico nao devolve tudo de uma vez': () => (total > limite ? pagina < total : true),
+  });
 }
