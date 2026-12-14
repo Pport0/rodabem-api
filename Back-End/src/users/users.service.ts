@@ -95,7 +95,6 @@ export class UsersService {
         nome: true,
         email: true,
         telefone: true,
-        avatarUrl: true,
         status: true,
         createdAt: true,
         cpfEncrypted: true,
@@ -119,7 +118,6 @@ export class UsersService {
       nome: string;
       email: string;
       telefone: string;
-      avatarUrl: string;
       diasAlertaVencimento: number;
     }>,
   ) {
@@ -154,7 +152,6 @@ export class UsersService {
         nome: true,
         email: true,
         telefone: true,
-        avatarUrl: true,
         status: true,
         diasAlertaVencimento: true,
       },

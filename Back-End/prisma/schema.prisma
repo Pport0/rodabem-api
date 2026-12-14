@@ -25,7 +25,6 @@ model User {
   cpfHash      String @unique
 
   telefone  String? @unique
-  avatarUrl String?
 
   status Boolean @default(true)
 
