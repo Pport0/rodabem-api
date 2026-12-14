@@ -95,8 +95,16 @@ function RootLayoutNav() {
             // O erro ao consultar o toque não deve interromper a navegação normal.
           }
         }
-      } catch {
-        if (ativo) router.replace('/login');
+      } catch (erro: any) {
+        if (!ativo) return;
+        const status = erro?.response?.status;
+        const sessaoInvalida = status === 401 || status === 403;
+        // Sem resposta do servidor a sessao continua valendo: quem cai aqui e a rede, nao o login.
+        if (sessaoInvalida) {
+          router.replace('/login');
+          return;
+        }
+        router.replace('/(drawer)/home');
       }
     };
     void verificarSessao();
@@ -123,6 +131,8 @@ function RootLayoutNav() {
                 <Stack.Screen name="editarPerfil" options={{ headerShown: true, header: () => <Header title="Editar Perfil" /> }} />
                 <Stack.Screen name="caminhoes/novo" options={{ headerShown: true, header: () => <Header title="Novo Caminhão" /> }} />
                 <Stack.Screen name="documentos/novo" options={{ headerShown: true, header: () => <Header title="Novo Documento" /> }} />
+                <Stack.Screen name="documentos/editar" options={{ headerShown: true, header: () => <Header title="Editar Documento" /> }} />
+                <Stack.Screen name="caminhoes/editar" options={{ headerShown: true, header: () => <Header title="Editar Caminhão" /> }} />
                 <Stack.Screen name="documentos/arquivo/[id]" options={{ headerShown: true, header: () => <Header title="Arquivo do documento" /> }} />
                 <Stack.Screen name="abastecimentos/index" options={{ headerShown: true, header: () => <Header title="Abastecimentos" /> }} />
                 <Stack.Screen name="abastecimentos/novo" options={{ headerShown: true, header: () => <Header title="Novo Abastecimento" /> }} />

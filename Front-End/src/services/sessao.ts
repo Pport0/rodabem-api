@@ -1,3 +1,4 @@
+import { avisarUsuarioAtualizado } from '@/hooks/useUser';
 import { queryClient } from '@/utils/queryClient';
 import { router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
@@ -11,6 +12,7 @@ export async function encerrarSessaoLocal(): Promise<void> {
     SecureStore.deleteItemAsync(process.env.EXPO_PUBLIC_USER_KEY || 'rodabem_user'),
   ]);
   queryClient.clear();
+  avisarUsuarioAtualizado();
 }
 
 // Esvazia a pilha antes de ir para a tela inicial, para o voltar (do cabecalho ou do Android) nao reabrir telas da sessao encerrada.

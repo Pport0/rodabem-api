@@ -9,7 +9,10 @@ import { getMeuPerfil, updateUser } from '@/services/userService';
 import { useUser } from '@/hooks/useUser';
 
 jest.mock('@/services/userService', () => ({ getMeuPerfil: jest.fn(), updateUser: jest.fn() }));
-jest.mock('@/hooks/useUser', () => ({ useUser: jest.fn() }));
+jest.mock('@/hooks/useUser', () => ({
+  useUser: jest.fn(),
+  avisarUsuarioAtualizado: jest.fn(),
+}));
 
 const mockMostrarToast = jest.fn();
 jest.mock('@/shared/ui/molecules/Toast', () => ({
