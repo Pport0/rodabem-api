@@ -165,7 +165,7 @@ describe('Tela de aceite pendente - saidas', () => {
 
     const [evento, tratador] = registrar.mock.calls[0];
     expect(evento).toBe('hardwareBackPress');
-    expect(tratador()).toBe(true);
+    expect((tratador as () => boolean)()).toBe(true);
 
     registrar.mockRestore();
   });

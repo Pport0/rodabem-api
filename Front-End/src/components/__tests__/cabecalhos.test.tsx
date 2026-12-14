@@ -16,7 +16,7 @@ jest.mock('expo-router', () => ({
   useNavigation: () => ({ dispatch: mockDespachar }),
 }));
 
-const botoes = () => screen.root.queryAll((no) => no.props?.accessible === true);
+const botoes = () => screen.root?.queryAll((no) => no.props?.accessible === true) ?? [];
 
 const contarImagens = () => {
   let total = 0;

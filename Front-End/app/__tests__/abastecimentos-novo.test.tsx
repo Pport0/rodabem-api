@@ -36,7 +36,7 @@ const CAMPO_LITROS = 'Ex: 320';
 const CAMPO_KM = 'Ex: 182350';
 const CAMPO_POSTO = 'Ex: Posto Rota Norte';
 const CAMPO_LOCAL = 'Ex: BR-116, km 245';
-const CAMPO_OBSERVACAO = 'Informacoes adicionais';
+const CAMPO_OBSERVAÇÃO = 'Informações adicionais';
 
 const registroExistente = {
   id: 7,
@@ -110,7 +110,7 @@ describe('Novo abastecimento - validacao do formulario', () => {
 
     await enviar();
 
-    expect(screen.getByText('Informe um preco por litro valido.')).toBeTruthy();
+    expect(screen.getByText('Informe um preço por litro válido.')).toBeTruthy();
     expect(screen.getByText('Informe a quantidade de litros.')).toBeTruthy();
     expect(screen.getByText('Informe a quilometragem atual.')).toBeTruthy();
   });
@@ -122,7 +122,7 @@ describe('Novo abastecimento - validacao do formulario', () => {
 
     await enviar();
 
-    expect(screen.getByText('Informe um preco por litro valido.')).toBeTruthy();
+    expect(screen.getByText('Informe um preço por litro válido.')).toBeTruthy();
     expect(createAbastecimento).not.toHaveBeenCalled();
   });
 
@@ -315,7 +315,7 @@ describe('Novo abastecimento - modo edicao', () => {
 
     expect(screen.getByPlaceholderText(CAMPO_POSTO).props.value).toBe('');
     expect(screen.getByPlaceholderText(CAMPO_LOCAL).props.value).toBe('');
-    expect(screen.getByPlaceholderText(CAMPO_OBSERVACAO).props.value).toBe('');
+    expect(screen.getByPlaceholderText(CAMPO_OBSERVAÇÃO).props.value).toBe('');
   });
 
 
@@ -323,7 +323,7 @@ describe('Novo abastecimento - modo edicao', () => {
   it('deve salvar a edicao no registro correto, e nao criar outro', async () => {
     await montarEdicao();
 
-    await fireEvent.press(screen.getByText('SALVAR ALTERACOES'));
+    await fireEvent.press(screen.getByText('SALVAR ALTERAÇÕES'));
 
     await waitFor(() => expect(updateAbastecimento).toHaveBeenCalled());
     expect(jest.mocked(updateAbastecimento).mock.calls[0][0]).toBe(7);
@@ -335,7 +335,7 @@ describe('Novo abastecimento - modo edicao', () => {
     await montarEdicao();
 
     await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_LITROS), '400');
-    await fireEvent.press(screen.getByText('SALVAR ALTERACOES'));
+    await fireEvent.press(screen.getByText('SALVAR ALTERAÇÕES'));
 
     await waitFor(() =>
       expect(updateAbastecimento).toHaveBeenCalledWith(
@@ -375,7 +375,7 @@ describe('Novo abastecimento - falhas da api', () => {
       { message: ['Você precisa cadastrar um caminhão antes.'] },
       'Você precisa cadastrar um caminhão antes.',
     ],
-    ['nada', undefined, 'Nao foi possivel salvar o abastecimento.'],
+    ['nada', undefined, 'Não foi possível salvar o abastecimento.'],
   ])('deve explicar a recusa quando a api responde com %s', async (_, data, naTela) => {
     falharCom(data);
     await montarTela();

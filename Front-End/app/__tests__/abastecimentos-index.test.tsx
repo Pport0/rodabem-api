@@ -323,7 +323,7 @@ describe('Listagem de abastecimentos - exclusao', () => {
 
     await waitFor(() =>
       expect(Toast.show).toHaveBeenCalledWith(
-        'Nao foi possivel excluir o abastecimento.',
+        'Não foi possível excluir o abastecimento.',
         expect.objectContaining({ type: 'error' }),
       ),
     );

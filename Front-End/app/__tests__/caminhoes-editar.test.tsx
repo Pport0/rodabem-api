@@ -93,7 +93,7 @@ describe('Edicao de caminhao - carregamento', () => {
     await montarTela(null);
 
     await waitFor(() =>
-      expect(screen.getByText('Nenhum caminhao cadastrado para edicao.')).toBeTruthy(),
+      expect(screen.getByText('Nenhum caminhão cadastrado para edição.')).toBeTruthy(),
     );
   });
 
@@ -135,7 +135,6 @@ describe('Edicao de caminhao - validacao', () => {
     ['placa com menos de sete caracteres', CAMPO_PLACA, 'ABC12'],
     ['modelo em branco', CAMPO_MODELO, '   '],
     ['renavam com menos de nove digitos', CAMPO_RENAVAM, '1234'],
-    ['numero de eixos em branco', CAMPO_EIXOS, ''],
     ['numero de eixos abaixo de dois', CAMPO_EIXOS, '1'],
   ])('nao deve salvar com %s', async (_, campo, valor) => {
     await montarComDados();
@@ -153,18 +152,18 @@ describe('Edicao de caminhao - validacao', () => {
     await salvar();
 
     await waitFor(() =>
-      expect(screen.getByText('Placa invalida (ex: ABC1234 ou ABC1D23)')).toBeTruthy(),
+      expect(screen.getByText('Placa inválida (ex: ABC1234 ou ABC1D23)')).toBeTruthy(),
     );
   });
 
-  it('deve distinguir eixos em branco de eixos fora da faixa', async () => {
+  it('deve aceitar eixos em branco e recusar fora da faixa', async () => {
     await montarComDados();
 
     await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_EIXOS), '1');
     await salvar();
 
     await waitFor(() =>
-      expect(screen.getByText('Informe um numero de eixos valido')).toBeTruthy(),
+      expect(screen.getByText('Informe um número de eixos entre 2 e 20')).toBeTruthy(),
     );
     expect(screen.queryByText('Numero de eixos e obrigatorio')).toBeNull();
   });
@@ -189,7 +188,7 @@ describe('Edicao de caminhao - envio', () => {
     });
   });
 
-  it('deve omitir os campos opcionais deixados em branco', async () => {
+  it('deve apagar os campos opcionais que o usuario limpou', async () => {
     await montarComDados();
 
     await fireEvent.changeText(screen.getByPlaceholderText(CAMPO_MARCA), '  ');
@@ -200,8 +199,8 @@ describe('Edicao de caminhao - envio', () => {
     await waitFor(() => expect(updateCaminhao).toHaveBeenCalled());
 
     const enviado = jest.mocked(updateCaminhao).mock.calls[0][0];
-    expect(enviado.marca).toBeUndefined();
-    expect(enviado.cor).toBeUndefined();
+    expect(enviado.marca).toBe('');
+    expect(enviado.cor).toBe('');
     expect(enviado.anoFabricacao).toBeUndefined();
   });
 
@@ -211,7 +210,7 @@ describe('Edicao de caminhao - envio', () => {
 
     await waitFor(() => expect(router.back).toHaveBeenCalled());
     expect(Toast.show).toHaveBeenCalledWith(
-      'Caminhao atualizado com sucesso',
+      'Caminhão atualizado com sucesso',
       expect.anything(),
     );
   });

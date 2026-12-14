@@ -48,9 +48,9 @@ describe('Campo de data', () => {
   });
 
   it('deve exibir o erro recebido', async () => {
-    await montar({ error: 'Data de emissao obrigatoria' });
+    await montar({ error: 'Data de emissão obrigatória' });
 
-    expect(screen.getByText('Data de emissao obrigatoria')).toBeTruthy();
+    expect(screen.getByText('Data de emissão obrigatória')).toBeTruthy();
   });
 
   it('nao deve abrir o seletor antes de o usuario tocar no campo', async () => {

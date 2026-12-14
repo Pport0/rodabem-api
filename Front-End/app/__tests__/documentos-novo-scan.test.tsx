@@ -344,7 +344,7 @@ describe('Scan do documento — arquivo enviado ao cadastro', () => {
     await fireEvent.press(screen.getByText('CADASTRAR DOCUMENTO'));
 
     await waitFor(() => expect(createDocumento).toHaveBeenCalled());
-    const enviado = jest.mocked(createDocumento).mock.calls[0][0] as Record<string, unknown>;
+    const enviado = jest.mocked(createDocumento).mock.calls[0][0] as unknown as Record<string, unknown>;
     expect(enviado.publicId).toBe('rodabem/cnh');
     expect(enviado).not.toHaveProperty('arquivoUrl');
   });

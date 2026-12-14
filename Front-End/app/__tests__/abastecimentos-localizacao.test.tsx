@@ -126,7 +126,7 @@ describe('Novo abastecimento - localizacao do aparelho (#30)', () => {
 
     await montarTela();
     await waitFor(() => expect(screen.getByDisplayValue('182350')).toBeTruthy());
-    await fireEvent.press(screen.getByText('SALVAR ALTERACOES'));
+    await fireEvent.press(screen.getByText('SALVAR ALTERAÇÕES'));
 
     await waitFor(() => expect(updateAbastecimento).toHaveBeenCalled());
     expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();

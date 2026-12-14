@@ -223,7 +223,7 @@ describe('Scan do caminhao — contrato da RNE-06', () => {
     const placa = screen.getByPlaceholderText('ABC1234 ou ABC1D23');
     await fireEvent.changeText(placa, 'XYZ9A88');
     expect(screen.getByDisplayValue('XYZ9A88')).toBeTruthy();
-    expect(screen.getByText('CADASTRAR CAMINHAO')).toBeTruthy();
+    expect(screen.getByText('CADASTRAR CAMINHÃO')).toBeTruthy();
   });
 
   // O scan falha de tres jeitos distintos, e so o terceiro e culpa do arquivo: o back recusa
