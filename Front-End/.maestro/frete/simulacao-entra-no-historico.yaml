@@ -39,6 +39,7 @@ name: frete - simulacao fica no historico
 - scrollUntilVisible:
     element: "DADOS DA VIAGEM"
     direction: UP
+    visibilityPercentage: 30
 - tapOn:
     text: "Cidade, estado ou endereço"
     index: 0
