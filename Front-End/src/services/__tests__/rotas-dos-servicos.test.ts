@@ -3,6 +3,13 @@ import { forgotPassword, resetPassword, signOut } from '../authService';
 import { deleteCaminhao, updateCaminhao } from '../caminhaoService';
 import { deleteDocumento, updateDocumento } from '../documentoService';
 import { getHistoricoFrete, simularFrete } from '../freteService';
+import {
+  createLancamento,
+  deleteLancamento,
+  getLancamento,
+  getRelatorioLancamentos,
+  updateLancamento,
+} from '../lancamentoService';
 import { createUser, deleteUser, updateUser } from '../userService';
 
 jest.mock('../api', () => ({
@@ -125,5 +132,51 @@ describe('Usuario', () => {
 
     await expect(deleteUser(4)).resolves.toMatchObject({ message: 'ok' });
     expect(api.delete).toHaveBeenCalledWith('/users/4');
+  });
+});
+
+describe('Lancamento financeiro', () => {
+  it('deve pedir o relatorio do periodo informado', async () => {
+    const relatorio = { periodo: { dataInicio: '2026-12-01', dataFim: '2026-12-31' } };
+    jest.mocked(api.get).mockResolvedValue({ data: relatorio } as never);
+
+    await expect(
+      getRelatorioLancamentos({ dataInicio: '2026-12-01', dataFim: '2026-12-31' }),
+    ).resolves.toMatchObject(relatorio);
+
+    // O periodo vai como parametro de consulta, nao no caminho: trocar isso quebra o filtro do mes
+    // sem quebrar a tela, porque a tela dubla este modulo.
+    expect(api.get).toHaveBeenCalledWith('/lancamentos/relatorio', {
+      params: { dataInicio: '2026-12-01', dataFim: '2026-12-31' },
+    });
+  });
+
+  it('deve buscar um lancamento pelo identificador', async () => {
+    jest.mocked(api.get).mockResolvedValue({ data: { id: 7, valor: 250 } } as never);
+
+    await expect(getLancamento(7)).resolves.toMatchObject({ id: 7 });
+    expect(api.get).toHaveBeenCalledWith('/lancamentos/7');
+  });
+
+  it('deve criar o lancamento com o corpo recebido', async () => {
+    const entrada = { tipo: 'DESPESA', categoria: 'PEDAGIO', valor: 42.5, descricao: 'Praca 3' };
+    jest.mocked(api.post).mockResolvedValue({ data: { id: 9, ...entrada } } as never);
+
+    await expect(createLancamento(entrada as never)).resolves.toMatchObject({ id: 9 });
+    expect(api.post).toHaveBeenCalledWith('/lancamentos', entrada);
+  });
+
+  it('deve atualizar apenas os campos enviados', async () => {
+    jest.mocked(api.patch).mockResolvedValue({ data: { id: 9, valor: 80 } } as never);
+
+    await expect(updateLancamento(9, { valor: 80 })).resolves.toMatchObject({ valor: 80 });
+    expect(api.patch).toHaveBeenCalledWith('/lancamentos/9', { valor: 80 });
+  });
+
+  it('deve excluir o lancamento pelo identificador', async () => {
+    jest.mocked(api.delete).mockResolvedValue({ data: undefined } as never);
+
+    await expect(deleteLancamento(9)).resolves.toBeUndefined();
+    expect(api.delete).toHaveBeenCalledWith('/lancamentos/9');
   });
 });
