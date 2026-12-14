@@ -76,7 +76,7 @@ describe('Tela de aceite pendente - conteudo', () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText('Termo de Uso e Isenção de Responsabilidade · versão 1.0'),
+        screen.getByText('Termo de Uso, Responsabilidade e Política de Privacidade · versão 1.0'),
       ).toBeTruthy(),
     );
     expect(screen.getByText('Publicado em 20/10/2026')).toBeTruthy();

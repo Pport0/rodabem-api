@@ -5,6 +5,7 @@ import React, { ReactNode } from 'react';
 import Termos from '../termos';
 import { getAceiteLocal, getTermoVigente } from '@/services/termosService';
 import { getMeuPerfil } from '@/services/userService';
+import { useUser } from '@/hooks/useUser';
 
 jest.mock('@/services/termosService', () => ({
   getAceiteLocal: jest.fn(),
@@ -12,6 +13,8 @@ jest.mock('@/services/termosService', () => ({
 }));
 
 jest.mock('@/services/userService', () => ({ getMeuPerfil: jest.fn() }));
+
+jest.mock('@/hooks/useUser', () => ({ useUser: jest.fn() }));
 
 const termo = {
   id: 1,
@@ -34,6 +37,7 @@ beforeEach(() => {
   jest.mocked(getTermoVigente).mockResolvedValue(termo as never);
   jest.mocked(getMeuPerfil).mockResolvedValue({ id: 7, termoPendente: false } as never);
   jest.mocked(getAceiteLocal).mockResolvedValue(null as never);
+  jest.mocked(useUser).mockReturnValue({ user: { id: 7, nome: 'Maria Oliveira' } } as never);
 });
 
 const montar = async () => {
@@ -160,5 +164,37 @@ describe('Tela de consulta ao termo - situacao do aceite', () => {
       ).toBeTruthy(),
     );
     expect(screen.getByText(termo.conteudo)).toBeTruthy();
+  });
+});
+
+describe('Tela de consulta ao termo - leitura antes de ter conta', () => {
+  beforeEach(() => {
+    jest.mocked(useUser).mockReturnValue({ user: null } as never);
+  });
+
+  it('deve exibir o termo para quem ainda nao tem conta', async () => {
+    await montar();
+
+    await waitFor(() => expect(screen.getByText(termo.conteudo)).toBeTruthy());
+    expect(screen.getByText('Versão 1.0')).toBeTruthy();
+  });
+
+  it('nao deve falar em aceite para quem ainda nao tem conta', async () => {
+    await montar();
+
+    await waitFor(() => expect(screen.getByText(termo.conteudo)).toBeTruthy());
+
+    expect(screen.queryByText('Verificando o registro do aceite...')).toBeNull();
+    expect(screen.queryByText('A data do aceite não está disponível neste dispositivo.')).toBeNull();
+    expect(screen.queryByText('O aceite desta versão está pendente.')).toBeNull();
+    expect(screen.queryByText('Não foi possível consultar o status do aceite agora.')).toBeNull();
+  });
+
+  it('nao deve consultar o perfil de quem ainda nao tem conta', async () => {
+    await montar();
+
+    await waitFor(() => expect(screen.getByText(termo.conteudo)).toBeTruthy());
+
+    expect(getMeuPerfil).not.toHaveBeenCalled();
   });
 });

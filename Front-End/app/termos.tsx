@@ -1,5 +1,6 @@
 import ScaledText from '@/components/scaledText';
 import { QueryErrorState } from "@/components/queryErrorState";
+import { useUser } from "@/hooks/useUser";
 import { getMeuPerfil } from "@/services/userService";
 import { getAceiteLocal, getTermoVigente } from "@/services/termosService";
 import { useQuery } from "@tanstack/react-query";
@@ -17,7 +18,15 @@ function formatDate(value?: string) {
 
 export default function Termos() {
   const termoQuery = useQuery({ queryKey: ["termo-vigente"], queryFn: getTermoVigente });
-  const perfilQuery = useQuery({ queryKey: ["perfil-termo"], queryFn: getMeuPerfil });
+  // Quem abre o termo pelo cadastro ainda nao tem conta, logo nao ha aceite para consultar.
+  // Perguntar mesmo assim so renderia 401 e a tela anunciaria uma pendencia que nao existe.
+  const { user } = useUser();
+  const temSessao = Boolean(user);
+  const perfilQuery = useQuery({
+    queryKey: ["perfil-termo"],
+    queryFn: getMeuPerfil,
+    enabled: temSessao,
+  });
   const [aceiteLocal, setAceiteLocal] = useState<AceiteTermoLocal | null>(null);
 
   useEffect(() => {
@@ -29,7 +38,7 @@ export default function Termos() {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.card}>
-        <ScaledText style={styles.title}>Termo de Uso e Isenção de Responsabilidade</ScaledText>
+        <ScaledText style={styles.title}>Termo de Uso, Responsabilidade e Política de Privacidade</ScaledText>
         {termoQuery.isLoading ? (
           <ActivityIndicator style={styles.loading} />
         ) : termoQuery.isError ? (
@@ -38,17 +47,21 @@ export default function Termos() {
           <>
             <ScaledText style={styles.meta}>Versão {termoQuery.data.versao}</ScaledText>
             <ScaledText style={styles.meta}>Publicado em {formatDate(termoQuery.data.publicadoEm)}</ScaledText>
-            <ScaledText style={styles.acceptance}>
-              {perfilQuery.isLoading
-                ? "Verificando o registro do aceite..."
-                : perfilQuery.data?.termoPendente === true
-                  ? "O aceite desta versão está pendente."
-                  : aceiteLocal?.versao === termoQuery.data.versao
-                    ? `Aceite registrado neste dispositivo em ${formatDate(aceiteLocal.aceitoEm)}.`
-                    : "A data do aceite não está disponível neste dispositivo."}
-            </ScaledText>
-            {perfilQuery.isError && (
-              <ScaledText style={styles.meta}>Não foi possível consultar o status do aceite agora.</ScaledText>
+            {temSessao && (
+              <>
+                <ScaledText style={styles.acceptance}>
+                  {perfilQuery.isLoading
+                    ? "Verificando o registro do aceite..."
+                    : perfilQuery.data?.termoPendente === true
+                      ? "O aceite desta versão está pendente."
+                      : aceiteLocal?.versao === termoQuery.data.versao
+                        ? `Aceite registrado neste dispositivo em ${formatDate(aceiteLocal.aceitoEm)}.`
+                        : "A data do aceite não está disponível neste dispositivo."}
+                </ScaledText>
+                {perfilQuery.isError && (
+                  <ScaledText style={styles.meta}>Não foi possível consultar o status do aceite agora.</ScaledText>
+                )}
+              </>
             )}
             <View style={styles.divider} />
             <ScaledText style={styles.body}>{termoQuery.data.conteudo}</ScaledText>
@@ -66,6 +79,6 @@ const styles = StyleSheet.create({
   meta: { color: "#6b7280", fontSize: 13 },
   acceptance: { color: "#374151", fontSize: 13, lineHeight: 19 },
   divider: { height: 1, backgroundColor: "#e5e7eb", marginVertical: 8 },
-  body: { color: "#333", fontSize: 15, lineHeight: 23 },
+  body: { color: "#333", fontSize: 13, lineHeight: 20 },
   loading: { paddingVertical: 24 },
 });

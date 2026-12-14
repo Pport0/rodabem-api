@@ -203,7 +203,7 @@ export default function Register() {
               <TouchableOpacity
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: aceitouTermo }}
-                accessibilityLabel="Aceitar Termo de Uso e Isenção de Responsabilidade"
+                accessibilityLabel="Aceitar Termo de Uso, Responsabilidade e Política de Privacidade"
                 style={[styles.termCheckbox, aceitouTermo && { backgroundColor: primaryColor, borderColor: primaryColor }]}
                 onPress={() => {
                   setAceitouTermo((marcado) => !marcado);
@@ -212,9 +212,21 @@ export default function Register() {
               >
                 {aceitouTermo && <Ionicons name="checkmark" size={18} color="#fff" />}
               </TouchableOpacity>
-              <ScaledText style={styles.termText}>Li e aceito o </ScaledText>
-              <Pressable onPress={() => router.push("/termos")}>
-                <ScaledText style={[styles.termLink, { color: primaryColor }]}>Termo de Uso e Isenção de Responsabilidade</ScaledText>
+              {/* O Pressable envolve a frase inteira porque texto aninhado nao vira elemento
+                  proprio na arvore de acessibilidade: sem ele, o leitor de tela anuncia a frase
+                  como texto comum e nao ha o que tocar. */}
+              <Pressable
+                style={styles.termPressable}
+                accessibilityRole="link"
+                accessibilityLabel="Termo de Uso, Responsabilidade e Política de Privacidade"
+                onPress={() => router.push("/termos")}
+              >
+                <ScaledText style={styles.termText}>
+                  Li e aceito o{" "}
+                  <ScaledText style={[styles.termLink, { color: primaryColor }]}>
+                    Termo de Uso, Responsabilidade e Política de Privacidade
+                  </ScaledText>
+                </ScaledText>
               </Pressable>
             </View>
             {!aceitouTermo && (
@@ -289,8 +301,7 @@ const styles = StyleSheet.create({
   },
   termRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
+    alignItems: "flex-start",
   },
   termCheckbox: {
     width: 24,
@@ -303,9 +314,16 @@ const styles = StyleSheet.create({
     marginRight: 9,
     backgroundColor: "#fff",
   },
+  termPressable: {
+    flex: 1,
+  },
   termText: {
     color: "#333",
     fontSize: 13,
+    // Ocupa a largura que sobra da caixa de marcar, para o nome do termo continuar na mesma linha
+    // do "Li e aceito o" e quebrar junto, como um texto so.
+    flex: 1,
+    lineHeight: 19,
   },
   termLink: {
     fontSize: 13,
