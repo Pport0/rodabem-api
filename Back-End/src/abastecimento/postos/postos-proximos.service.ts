@@ -49,7 +49,7 @@ export class PostosProximosService {
     let data: OrsPoisResponse;
 
     try {
-      response = await fetch('https://api.openrouteservice.org/pois', {
+      response = await fetch('https://api.heigit.org/openpoiservice/v0/pois', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

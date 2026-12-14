@@ -41,7 +41,7 @@ describe('PostosProximosService', () => {
       await service.buscar(-16.3281, -48.9526);
 
       const [url, opcoes] = fetchDublado.mock.calls[0];
-      expect(url).toBe('https://api.openrouteservice.org/pois');
+      expect(url).toBe('https://api.heigit.org/openpoiservice/v0/pois');
       expect(opcoes.method).toBe('POST');
       expect(JSON.parse(opcoes.body)).toEqual({
         request: 'pois',

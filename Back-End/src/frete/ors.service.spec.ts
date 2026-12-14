@@ -130,9 +130,9 @@ describe('OrsService', () => {
 
     it('deve geocodificar cada parada intermediaria informada', async () => {
       fetchDublado.mockImplementation(async (url: unknown) =>
-        String(url).includes('geocode')
-          ? responder(200, COORDENADA)
-          : responder(200, ROTA),
+        String(url).includes('directions')
+          ? responder(200, ROTA)
+          : responder(200, COORDENADA),
       );
 
       await service.calcularRota('Goiania, GO', 'Belem, PA', [
@@ -142,7 +142,7 @@ describe('OrsService', () => {
 
       const enderecos = fetchDublado.mock.calls
         .map(([url]) => String(url))
-        .filter((url) => url.includes('geocode'));
+        .filter((url) => !url.includes('directions'));
 
       expect(enderecos).toHaveLength(4);
     });
