@@ -9,8 +9,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Dimensions, ScrollView, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from "react-native";
 
-const MENSAGEM_CODIGO_INVALIDO = "Código inválido ou expirado.";
-
 // Aceita o codigo puro ou o link inteiro, caso o e-mail passe a trazer um.
 function extrairCodigo(valor: string): string {
   const texto = valor.trim();
@@ -59,7 +57,8 @@ export default function ResetPassword() {
     },
     onError: (e: unknown) => {
       const message = getApiMessage(e);
-      if (message === MENSAGEM_CODIGO_INVALIDO) {
+      // Mensagem exata que a API devolve quando o codigo nao serve mais.
+      if (message === "Código inválido ou expirado.") {
         setCodigoInvalido(true);
         return;
       }

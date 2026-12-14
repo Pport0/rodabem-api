@@ -30,9 +30,12 @@ describe('Auth', () => {
   it('deve concluir a recuperacao pelo POST /auth/reset-password', async () => {
     jest.mocked(api.post).mockResolvedValue({ data: { message: 'ok' } } as never);
 
-    await expect(resetPassword('token-uuid', '123456')).resolves.toEqual({ message: 'ok' });
+    await expect(
+      resetPassword('gabriel@example.com', '12345678', '123456'),
+    ).resolves.toEqual({ message: 'ok' });
     expect(api.post).toHaveBeenCalledWith('/auth/reset-password', {
-      token: 'token-uuid',
+      email: 'gabriel@example.com',
+      codigo: '12345678',
       novaSenha: '123456',
     });
   });
@@ -91,7 +94,9 @@ describe('Frete', () => {
   });
 
   it('deve buscar o historico de simulacoes', async () => {
-    jest.mocked(api.get).mockResolvedValue({ data: [{ id: 1 }] } as never);
+    jest.mocked(api.get).mockResolvedValue({
+      data: { data: [{ id: 1 }], total: 1, page: 1, limit: 20, totalPaginas: 1 },
+    } as never);
 
     await expect(getHistoricoFrete()).resolves.toHaveLength(1);
     expect(api.get).toHaveBeenCalledWith('/frete/historico');
