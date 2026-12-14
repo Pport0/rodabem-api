@@ -44,14 +44,14 @@ describe('Esqueci minha senha', () => {
 
   // it.todo da tester: "deve enviar um link ou codigo de uso unico, com prazo de validade".
   // O token e a validade sao do back; aqui, o app pede o envio e informa o prazo.
-  it('deve pedir o envio do link e do codigo com o e-mail sem espacos, informando o prazo', async () => {
+  it('deve pedir o envio do codigo com o e-mail sem espacos, informando o prazo', async () => {
     jest.mocked(forgotPassword).mockResolvedValue({ message: MENSAGEM_GENERICA });
     await render(<ForgotPassword />);
 
     await enviar(' gabriel@example.com ');
 
     expect(forgotPassword).toHaveBeenCalledWith('gabriel@example.com');
-    expect(await screen.findByText(/valem por 30 minutos/)).toBeTruthy();
+    expect(await screen.findByText(/vale por 30 minutos/)).toBeTruthy();
   });
 
   // it.todo da tester: "nao deve revelar se o e-mail informado existe na base"
@@ -73,7 +73,10 @@ describe('Esqueci minha senha', () => {
     await enviar('gabriel@example.com');
     await fireEvent.press(await screen.findByText('JÁ TENHO O CÓDIGO'));
 
-    expect(router.push).toHaveBeenCalledWith('/reset-password');
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/reset-password',
+      params: { email: 'gabriel@example.com' },
+    });
   });
 
   it('deve permitir enviar de novo', async () => {

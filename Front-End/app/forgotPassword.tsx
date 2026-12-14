@@ -48,7 +48,7 @@ export default function ForgotPassword() {
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <ScaledText style={styles.title}>Esqueci minha senha</ScaledText>
       <ScaledText style={styles.subtitle}>
-        Informe o e-mail da sua conta. Enviaremos um link e um código para você criar uma nova senha.
+        Informe o e-mail da sua conta. Enviaremos um código para você criar uma nova senha.
       </ScaledText>
       <View style={styles.field}>
         <ScaledText style={styles.label}>E-MAIL</ScaledText>
@@ -74,10 +74,15 @@ export default function ForgotPassword() {
       {!!mensagemEnviada && (
         <View style={styles.sentBox}>
           <ScaledText style={styles.sentText}>{mensagemEnviada}</ScaledText>
-          <ScaledText style={styles.hint}>O link e o código valem por 30 minutos. Confira também a caixa de spam.</ScaledText>
+          <ScaledText style={styles.hint}>O código vale por 30 minutos. Confira também a caixa de spam.</ScaledText>
           <TouchableOpacity
             style={[styles.outlineButton, { borderColor: primaryColor }]}
-            onPress={() => router.push("/reset-password" as any)}
+            onPress={() =>
+              router.push({
+                pathname: "/reset-password",
+                params: { email: email.trim() },
+              } as any)
+            }
             activeOpacity={0.85}
           >
             <ScaledText style={[styles.outlineButtonText, { color: primaryColor }]}>JÁ TENHO O CÓDIGO</ScaledText>

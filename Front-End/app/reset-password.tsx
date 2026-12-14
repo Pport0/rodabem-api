@@ -9,12 +9,12 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Dimensions, ScrollView, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from "react-native";
 
-const MENSAGEM_TOKEN_INVALIDO = "Token inválido ou expirado.";
+const MENSAGEM_CODIGO_INVALIDO = "Código inválido ou expirado.";
 
-// Aceita o codigo puro ou o link inteiro do e-mail colado no campo.
-function extrairToken(valor: string): string {
+// Aceita o codigo puro ou o link inteiro, caso o e-mail passe a trazer um.
+function extrairCodigo(valor: string): string {
   const texto = valor.trim();
-  const match = texto.match(/[?&]token=([^&\s]+)/);
+  const match = texto.match(/[?&](?:codigo|token)=([^&\s]+)/);
   return match ? decodeURIComponent(match[1]) : texto;
 }
 
@@ -30,33 +30,37 @@ function getApiMessage(error: unknown): string | undefined {
   return undefined;
 }
 
-// Rota /reset-password: e o caminho do link que o back envia (rodabem://reset-password?token=...).
 export default function ResetPassword() {
   const colorScheme = useColorScheme();
   const primaryColor = colors[colorScheme ?? "light"].primary;
   const { show } = useToast();
-  const params = useLocalSearchParams<{ token?: string }>();
-  const [token, setToken] = useState(params.token ?? "");
+  const params = useLocalSearchParams<{ codigo?: string; token?: string; email?: string }>();
+  const [email, setEmail] = useState(params.email ?? "");
+  const [codigo, setCodigo] = useState(params.codigo ?? params.token ?? "");
   const [novaSenha, setNovaSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [error, setError] = useState("");
-  const [tokenInvalido, setTokenInvalido] = useState(false);
+  const [codigoInvalido, setCodigoInvalido] = useState(false);
 
-  // Abrir outro link com a tela ja aberta troca o codigo.
   useEffect(() => {
-    if (params.token) setToken(params.token);
-  }, [params.token]);
+    const recebido = params.codigo ?? params.token;
+    if (recebido) setCodigo(recebido);
+  }, [params.codigo, params.token]);
+
+  useEffect(() => {
+    if (params.email) setEmail(params.email);
+  }, [params.email]);
 
   const mutation = useMutation({
-    mutationFn: () => resetPassword(extrairToken(token), novaSenha),
+    mutationFn: () => resetPassword(email.trim(), extrairCodigo(codigo), novaSenha),
     onSuccess: ({ message }) => {
       show(message, { type: "success", backgroundColor: "#10B981" });
       router.replace("/login");
     },
     onError: (e: unknown) => {
       const message = getApiMessage(e);
-      if (message === MENSAGEM_TOKEN_INVALIDO) {
-        setTokenInvalido(true);
+      if (message === MENSAGEM_CODIGO_INVALIDO) {
+        setCodigoInvalido(true);
         return;
       }
       setError(message ?? "Não foi possível redefinir a senha. Verifique sua conexão e tente novamente.");
@@ -64,8 +68,9 @@ export default function ResetPassword() {
   });
 
   const submit = () => {
-    setTokenInvalido(false);
-    if (!extrairToken(token)) return setError("Informe o código recebido por e-mail.");
+    setCodigoInvalido(false);
+    if (!email.trim()) return setError("Informe o e-mail da sua conta.");
+    if (!extrairCodigo(codigo)) return setError("Informe o código recebido por e-mail.");
     if (novaSenha.length < 6) return setError("A nova senha deve ter no mínimo 6 caracteres.");
     if (novaSenha !== confirmarSenha) return setError("As senhas não coincidem.");
     setError("");
@@ -75,10 +80,22 @@ export default function ResetPassword() {
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <ScaledText style={styles.title}>REDEFINIR SENHA</ScaledText>
-      <ScaledText style={styles.subtitle}>Cole o código que enviamos por e-mail e escolha uma nova senha.</ScaledText>
+      <ScaledText style={styles.subtitle}>Informe o e-mail da conta, o código que enviamos e escolha uma nova senha.</ScaledText>
+      <View style={styles.field}>
+        <ScaledText style={styles.label}>E-MAIL</ScaledText>
+        <Input
+          placeholder="Digite o e-mail da sua conta"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          accessibilityLabel="E-mail da conta"
+        />
+      </View>
       <View style={styles.field}>
         <ScaledText style={styles.label}>CÓDIGO</ScaledText>
-        <Input placeholder="Cole aqui o código do e-mail" value={token} onChangeText={setToken} autoCapitalize="none" autoCorrect={false} />
+        <Input placeholder="Cole aqui o código do e-mail" value={codigo} onChangeText={setCodigo} autoCapitalize="none" autoCorrect={false} accessibilityLabel="Código recebido por e-mail" />
       </View>
       <View style={styles.field}>
         <ScaledText style={styles.label}>NOVA SENHA</ScaledText>
@@ -89,7 +106,7 @@ export default function ResetPassword() {
         <Input placeholder="Confirme a nova senha" value={confirmarSenha} onChangeText={setConfirmarSenha} type="password" />
       </View>
       {!!error && <ScaledText style={styles.error}>{error}</ScaledText>}
-      {tokenInvalido && (
+      {codigoInvalido && (
         <View style={styles.invalidBox}>
           <ScaledText style={styles.invalidText}>
             Este código é inválido ou já expirou. Cada código vale por 30 minutos e só pode ser usado uma vez.

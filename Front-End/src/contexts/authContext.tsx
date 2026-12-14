@@ -1,4 +1,5 @@
 import { signIn, signOut } from '@/services/authService';
+import { avisarUsuarioAtualizado } from '@/hooks/useUser';
 import { encerrarSessaoLocal, voltarAoInicio } from '@/services/sessao';
 import { createUser, getMeuPerfil } from '@/services/userService';
 import { guardarAceiteLocal } from '@/services/termosService';
@@ -47,13 +48,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { mutate: loginMutation, isPending: loginIsPending } = useMutation({
     mutationFn: async ({ cpfOrPhone, password }: { cpfOrPhone: string, password: string }) => {
       let userData: { cpf?: string; telefone?: string, senha: string } = { senha: password };
-      return signIn({ cpf: cpfOrPhone, telefone: cpfOrPhone, senha: password });
+      const somenteDigitos = cpfOrPhone.replace(/\D/g, "");
+      const credencial = somenteDigitos || cpfOrPhone.trim();
+      return signIn({ cpf: credencial, telefone: credencial, senha: password });
     },
     onSuccess: async (data: any) => {
       const token = data.access_token;
       if (token) {
         await SecureStore.setItemAsync(process.env.EXPO_PUBLIC_TOKEN_KEY || 'rodabem_token', token);
         await SecureStore.setItemAsync(process.env.EXPO_PUBLIC_USER_KEY || 'rodabem_user', JSON.stringify(data.user));
+        avisarUsuarioAtualizado();
         show('Login realizado com sucesso', { type: 'success', backgroundColor: '#10B981' });
         try {
           const perfil = await getMeuPerfil();
