@@ -17,6 +17,7 @@ export function useLocalizacaoAtual(ativa: boolean) {
   useEffect(() => {
     if (!ativa) return;
     let montado = true;
+    let cronometro: ReturnType<typeof setTimeout> | undefined;
 
     (async () => {
       setStatus("buscando");
@@ -27,9 +28,15 @@ export function useLocalizacaoAtual(ativa: boolean) {
           return;
         }
 
-        const posicao = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
+        // Sem prazo, a promessa pode nunca resolver (GPS desligado, sob cobertura, emulador sem
+        // posicao fixada) e o aviso de "obtendo a localizacao" fica na tela para sempre.
+        // Doze segundos: tempo de um GPS frio conseguir o primeiro ponto em ceu aberto.
+        const posicao = await Promise.race([
+          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+          new Promise<never>((_, rejeitar) => {
+            cronometro = setTimeout(() => rejeitar(new Error("tempo esgotado")), 12_000);
+          }),
+        ]);
         if (!montado) return;
         setCoordenadas({
           latitude: posicao.coords.latitude,
@@ -38,11 +45,14 @@ export function useLocalizacaoAtual(ativa: boolean) {
         setStatus("capturada");
       } catch {
         if (montado) setStatus("indisponivel");
+      } finally {
+        if (cronometro) clearTimeout(cronometro);
       }
     })();
 
     return () => {
       montado = false;
+      if (cronometro) clearTimeout(cronometro);
     };
   }, [ativa]);
 
