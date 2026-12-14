@@ -28,8 +28,9 @@ name: caminhao - recusa cadastro sem os campos obrigatorios
     visible: "O que você precisa hoje?"
     timeout: 30000
 - tapOn: "MEU CAMINHÃO"
-- extendedWaitUntil:
-    visible: "Cadastrar Caminhão"
+- scrollUntilVisible:
+    element: "Cadastrar Caminhão"
+    direction: DOWN
     timeout: 30000
 - tapOn: "Cadastrar Caminhão"
 - extendedWaitUntil:
@@ -39,10 +40,11 @@ name: caminhao - recusa cadastro sem os campos obrigatorios
 - inputText: "Modelo sem placa nem renavam"
 - runFlow: ../_comum/fechar-teclado.yaml
 - scrollUntilVisible:
-    element: "CADASTRAR CAMINHAO"
+    element: "CADASTRAR CAMINHÃO"
     direction: DOWN
     visibilityPercentage: 30
-- tapOn: "CADASTRAR CAMINHAO"
-- extendedWaitUntil:
-    visible: ".*obrigat.ri.*|.*inv.lid.*|Falha.*|Erro.*"
-    timeout: 70000
+- tapOn: "CADASTRAR CAMINHÃO"
+- scrollUntilVisible:
+    element: ".*obrigat.ri.*|.*inv.lid.*|Falha.*|Erro.*"
+    direction: UP
+    timeout: 30000

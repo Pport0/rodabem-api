@@ -21,3 +21,8 @@ appId: com.anonymous.rodabem
 - tapOn: "Confirme a sua senha"
 - inputText: ${SENHA}
 - runFlow: fechar-teclado.yaml
+- scrollUntilVisible:
+    element: "Aceitar Termo de Uso e Isenção de Responsabilidade"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Aceitar Termo de Uso e Isenção de Responsabilidade"

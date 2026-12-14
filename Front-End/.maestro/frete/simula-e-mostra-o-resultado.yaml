@@ -33,19 +33,23 @@ name: frete - simula a viagem e mostra o resultado
     visible: "DADOS DA VIAGEM"
     timeout: 30000
 - tapOn:
-    text: "Cidade, estado ou endereco"
+    text: "Cidade, estado ou endereço"
     index: 0
 - inputText: "Goiania, GO"
 - runFlow: ../_comum/fechar-teclado.yaml
 - tapOn:
-    text: "Cidade, estado ou endereco"
+    text: "Cidade, estado ou endereço"
     index: 1
 - inputText: "Brasilia, DF"
 - runFlow: ../_comum/fechar-teclado.yaml
-- tapOn: "Ex: 6.29"
+- scrollUntilVisible:
+    element: "Ex: 6,29"
+    direction: DOWN
+    visibilityPercentage: 50
+- tapOn: "Ex: 6,29"
 - inputText: "6,29"
 - runFlow: ../_comum/fechar-teclado.yaml
-- tapOn: "Opcional, use para sobrescrever a media do app"
+- tapOn: "Ex: 3,2"
 - inputText: "3,5"
 - runFlow: ../_comum/fechar-teclado.yaml
 - scrollUntilVisible:
@@ -54,7 +58,7 @@ name: frete - simula a viagem e mostra o resultado
     visibilityPercentage: 30
 - tapOn: "SIMULAR FRETE"
 - scrollUntilVisible:
-    element: "ULTIMA SIMULACAO"
+    element: "ÚLTIMA SIMULAÇÃO"
     direction: DOWN
     visibilityPercentage: 30
     timeout: 90000
@@ -62,5 +66,5 @@ name: frete - simula a viagem e mostra o resultado
     element: "Consumo usado"
     direction: DOWN
     visibilityPercentage: 30
-- assertVisible: "Valor minimo ANTT"
+- assertVisible: "Valor mínimo ANTT"
 - assertVisible: "Litros necessarios"

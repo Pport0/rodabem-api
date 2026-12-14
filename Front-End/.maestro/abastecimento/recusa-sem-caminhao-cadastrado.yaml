@@ -29,7 +29,7 @@ name: abastecimento - recusa registro sem caminhao cadastrado
     timeout: 30000
 - tapOn: "ABASTECIMENTOS"
 - extendedWaitUntil:
-    visible: "HISTORICO DE ABASTECIMENTOS"
+    visible: "GASTO DO MÊS"
     timeout: 30000
 - scrollUntilVisible:
     element: "NOVO ABASTECIMENTO"
