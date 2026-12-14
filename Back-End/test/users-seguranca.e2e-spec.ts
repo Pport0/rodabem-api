@@ -199,7 +199,7 @@ describe('Usuarios - seguranca (e2e)', () => {
         .expect(200);
     });
 
-    it('a troca de senha ignora qualquer identificador enviado no corpo', async () => {
+    it('a troca de senha recusa identificador enviado no corpo e nao alcanca outro usuario', async () => {
       const invasor = await autenticar('400024');
       const vitima = await autenticar('400025');
 
@@ -212,7 +212,7 @@ describe('Usuarios - seguranca (e2e)', () => {
           senhaAtual: invasor.user.senha,
           novaSenha: 'novaSenha456',
         })
-        .expect(200);
+        .expect(400);
 
       await request(app.getHttpServer())
         .post('/auth/login')

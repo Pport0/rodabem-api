@@ -468,7 +468,7 @@ describe('Usuarios (e2e)', () => {
         .send({ senhaAtual: user.senha, novaSenha: '12345' })
         .expect(400);
 
-      expect(resposta.body.message).toBe(
+      expect([].concat(resposta.body.message)).toContain(
         'A nova senha deve ter pelo menos 6 caracteres.',
       );
     });
