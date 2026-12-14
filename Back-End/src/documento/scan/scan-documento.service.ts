@@ -83,9 +83,9 @@ export class ScanDocumentoService {
     const tempPath = path.join(os.tmpdir(), `ocr-${Date.now()}`);
     let worker;
 
-    try {
-      let imagePath: string;
+    let imagePath: string | null = null;
 
+    try {
       if (mimetype === 'application/pdf') {
         const convert = fromBuffer(buffer, {
           density: 200,
@@ -109,15 +109,21 @@ export class ScanDocumentoService {
 
       if (!text) return this.camposVazios();
 
-      console.log('Texto extraído pelo OCR:\n', text);
-
       return this.interpretarTexto(text);
     } catch (error: any) {
       console.error('Tesseract error:', error?.message);
       if (worker) await worker.terminate().catch(() => {});
       return this.camposVazios();
     } finally {
-      if (fs.existsSync(`${tempPath}.jpg`)) fs.unlinkSync(`${tempPath}.jpg`);
+      for (const caminho of [imagePath, `${tempPath}.jpg`]) {
+        if (caminho && fs.existsSync(caminho)) {
+          try {
+            fs.unlinkSync(caminho);
+          } catch {
+            // arquivo temporario ja removido
+          }
+        }
+      }
     }
   }
 

@@ -46,9 +46,9 @@ export class HodometroScanService {
     const tempPath = path.join(os.tmpdir(), `ocr-hodometro-${Date.now()}`);
     let worker;
 
-    try {
-      let imagePath: string;
+    let imagePath: string | null = null;
 
+    try {
       if (mimetype === 'application/pdf') {
         const convert = fromBuffer(buffer, {
           density: 200,
@@ -69,15 +69,21 @@ export class HodometroScanService {
       const { data: { text } } = await worker.recognize(imagePath);
       await worker.terminate();
 
-      console.log('Texto extraído pelo OCR (hodômetro):\n', text);
-
       return this.interpretarQuilometragem(text);
     } catch (error: any) {
       console.error('Tesseract error (hodômetro):', error?.message);
       if (worker) await worker.terminate().catch(() => {});
       return null;
     } finally {
-      if (fs.existsSync(`${tempPath}.jpg`)) fs.unlinkSync(`${tempPath}.jpg`);
+      for (const caminho of [imagePath, `${tempPath}.jpg`]) {
+        if (caminho && fs.existsSync(caminho)) {
+          try {
+            fs.unlinkSync(caminho);
+          } catch {
+            // arquivo temporario ja removido
+          }
+        }
+      }
     }
   }
 
