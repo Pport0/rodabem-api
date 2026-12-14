@@ -23,11 +23,17 @@ import {
 
 const loadOptions: { value: TipoCarga; label: string }[] = [
   { value: "GERAL", label: "Geral" },
-  { value: "GRANEL_SOLIDO", label: "Granel solido" },
-  { value: "GRANEL_LIQUIDO", label: "Granel liquido" },
-  { value: "FRIGORIFICADA", label: "Frigorificada" },
-  { value: "PERIGOSA", label: "Perigosa" },
-  { value: "CONTEINER", label: "Container" },
+  { value: "GRANEL_SOLIDO", label: "Granel sólido" },
+  { value: "GRANEL_LIQUIDO", label: "Granel líquido" },
+  { value: "FRIGORIFICADA", label: "Frigorificada ou aquecida" },
+  { value: "CONTEINER", label: "Conteinerizada" },
+  { value: "NEOGRANEL", label: "Neogranel" },
+  { value: "GRANEL_PRESSURIZADO", label: "Granel pressurizada" },
+  { value: "PERIGOSA_GERAL", label: "Perigosa geral" },
+  { value: "PERIGOSA_GRANEL_SOLIDO", label: "Perigosa granel solido" },
+  { value: "PERIGOSA_GRANEL_LIQUIDO", label: "Perigosa granel liquido" },
+  { value: "PERIGOSA_FRIGORIFICADA", label: "Perigosa frigorificada" },
+  { value: "PERIGOSA_CONTEINERIZADA", label: "Perigosa conteinerizada" },
 ];
 
 const composicaoOptions: { value: ComposicaoVeicular; label: string }[] = [
@@ -47,7 +53,7 @@ function parsePtBrNumber(value: string): number {
 }
 
 function getErrorMessage(error: any): string {
-  const message = error?.response?.data?.message || "Nao foi possivel calcular o frete.";
+  const message = error?.response?.data?.message || "Não foi possível calcular o frete.";
   return Array.isArray(message) ? message[0] : message;
 }
 
@@ -103,7 +109,7 @@ function HistoryCard({ item, primaryColor }: { item: HistoricoFreteItem; primary
       <View style={styles.historyTop}>
         <View style={{ flex: 1 }}>
           <ScaledText style={styles.historyRoute}>{item.origem}</ScaledText>
-          <ScaledText style={styles.historyArrow}>ate {item.destino}</ScaledText>
+          <ScaledText style={styles.historyArrow}>até {item.destino}</ScaledText>
         </View>
         <ScaledText style={[styles.historyValue, { color: primaryColor }]}>
           {formatCurrency(item.valorLiquidoEstimado)}
@@ -128,7 +134,7 @@ export default function FreteScreen() {
   const [tipoCarga, setTipoCarga] = useState<TipoCarga>("GERAL");
   const [consumoManual, setConsumoManual] = useState("");
   const [precoCombustivel, setPrecoCombustivel] = useState("");
-  const [pedagiosManual, setPedagiosManual] = useState("");
+  const [pedagiosManual, setPedágiosManual] = useState("");
   const [retornoVazio, setRetornoVazio] = useState(false);
   const [altoDesempenho, setAltoDesempenho] = useState(false);
   const [composicao, setComposicao] = useState<ComposicaoVeicular>("COM_CARRETA");
@@ -145,7 +151,7 @@ export default function FreteScreen() {
     onMutate: () => setErroTabelaAntt(null),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["historico-frete"] });
-      Toast.show("Simulacao realizada com sucesso.", {
+      Toast.show("Simulação realizada com sucesso.", {
         type: "success",
         backgroundColor: "#10B981",
       });
@@ -167,14 +173,14 @@ export default function FreteScreen() {
     return [
       { label: "Distancia", value: `${formatNumber(latestResult.distanciaKm, 1)} km` },
       { label: "Duracao", value: durationLabel(latestResult.duracaoMinutos) },
-      { label: "Combustivel", value: formatCurrency(latestResult.custoCombustivel) },
-      { label: "Pedagios", value: formatCurrency(latestResult.pedagiosEstimados) },
+      { label: "Combustível", value: formatCurrency(latestResult.custoCombustivel) },
+      { label: "Pedágios", value: formatCurrency(latestResult.pedagiosEstimados) },
     ];
   }, [latestResult]);
 
   const handleSubmit = () => {
     if (!origem.trim() || !destino.trim() || !precoCombustivel.trim()) {
-      Toast.show("Preencha origem, destino e preco do combustivel.", {
+      Toast.show("Preencha origem, destino e preço do combustível.", {
         type: "error",
         backgroundColor: "#E53E3E",
       });
@@ -231,16 +237,16 @@ export default function FreteScreen() {
 
         <View style={styles.fieldContainer}>
           <ScaledText style={styles.label}>ORIGEM *</ScaledText>
-          <Input placeholder="Cidade, estado ou endereco" value={origem} onChangeText={setOrigem} />
+          <Input placeholder="Cidade, estado ou endereço" value={origem} onChangeText={setOrigem} />
         </View>
 
         <View style={styles.fieldContainer}>
           <ScaledText style={styles.label}>DESTINO *</ScaledText>
-          <Input placeholder="Cidade, estado ou endereco" value={destino} onChangeText={setDestino} />
+          <Input placeholder="Cidade, estado ou endereço" value={destino} onChangeText={setDestino} />
         </View>
 
         <View style={styles.fieldContainer}>
-          <ScaledText style={styles.label}>PARADAS INTERMEDIARIAS</ScaledText>
+          <ScaledText style={styles.label}>PARADAS INTERMEDIÁRIAS</ScaledText>
           <Input
             placeholder="Uma parada por linha"
             value={paradas}
@@ -272,33 +278,36 @@ export default function FreteScreen() {
 
         <View style={styles.row}>
           <View style={[styles.fieldContainer, styles.flex]}>
-            <ScaledText style={styles.label}>PRECO COMBUSTIVEL *</ScaledText>
+            <ScaledText style={styles.label}>PREÇO COMBUSTÍVEL *</ScaledText>
             <Input
-              placeholder="Ex: 6.29"
+              placeholder="Ex: 6,29"
               value={precoCombustivel}
               onChangeText={(text) => setPrecoCombustivel(text.replace(/[^0-9.,]/g, ""))}
               keyboardType="decimal-pad"
             />
           </View>
           <View style={[styles.fieldContainer, styles.flex]}>
-            <ScaledText style={styles.label}>PEDAGIOS</ScaledText>
+            <ScaledText style={styles.label}>PEDÁGIOS</ScaledText>
             <Input
               placeholder="Opcional"
               value={pedagiosManual}
-              onChangeText={(text) => setPedagiosManual(text.replace(/[^0-9.,]/g, ""))}
+              onChangeText={(text) => setPedágiosManual(text.replace(/[^0-9.,]/g, ""))}
               keyboardType="decimal-pad"
             />
           </View>
         </View>
 
         <View style={styles.fieldContainer}>
-          <ScaledText style={styles.label}>CONSUMO MEDIO MANUAL (KM/L)</ScaledText>
+          <ScaledText style={styles.label}>CONSUMO MÉDIO MANUAL (KM/L)</ScaledText>
           <Input
-            placeholder="Opcional, use para sobrescrever a media do app"
+            placeholder="Ex: 3,2"
             value={consumoManual}
             onChangeText={(text) => setConsumoManual(text.replace(/[^0-9.,]/g, ""))}
             keyboardType="decimal-pad"
           />
+          <ScaledText style={styles.switchSubtitle}>
+            Opcional. Sobrescreve a média de consumo calculada pelo aplicativo.
+          </ScaledText>
         </View>
 
         <ScaledText style={[styles.groupLabel, { color: primaryColor }]}>COMPOSIÇÃO</ScaledText>
@@ -349,7 +358,7 @@ export default function FreteScreen() {
         <View style={styles.switchRow}>
           <View style={styles.switchTextGroup}>
             <ScaledText style={styles.switchTitle}>Alto desempenho</ScaledText>
-            <ScaledText style={styles.switchSubtitle}>Guarda a simulacao com essa classificacao.</ScaledText>
+            <ScaledText style={styles.switchSubtitle}>Guarda a simulação com essa classificação.</ScaledText>
           </View>
           <Switch
             value={altoDesempenho}
@@ -378,7 +387,7 @@ export default function FreteScreen() {
       {latestResult && (
         <View style={styles.resultCard}>
           <View style={styles.resultHeader}>
-            <ScaledText style={styles.sectionTitle}>ULTIMA SIMULACAO</ScaledText>
+            <ScaledText style={styles.sectionTitle}>ÚLTIMA SIMULAÇÃO</ScaledText>
             <ScaledText
               style={[
                 styles.resultProfit,
@@ -405,7 +414,7 @@ export default function FreteScreen() {
           <View style={styles.valuesBox}>
             <View style={styles.detailLine}>
               {/* Rotulo conferido pelo fluxo Maestro frete/simula-e-mostra-o-resultado. */}
-              <ScaledText style={styles.detailLabel}>Valor minimo ANTT</ScaledText>
+              <ScaledText style={styles.detailLabel}>Valor mínimo ANTT</ScaledText>
               <ScaledText style={styles.detailValue}>{formatCurrency(latestResult.valorMinimoAntt)}</ScaledText>
             </View>
             {latestResult.tabelaAnttReferencia && (
@@ -439,12 +448,17 @@ export default function FreteScreen() {
             <ScaledText style={styles.detailValue}>{formatNumber(latestResult.consumoMedioKmL, 2)} km/L</ScaledText>
           </View>
 
-          {!!latestResult.aviso && (
-            <View style={styles.warningBox}>
+          {(latestResult.avisos?.length
+            ? latestResult.avisos
+            : latestResult.aviso
+              ? [latestResult.aviso]
+              : []
+          ).map((aviso) => (
+            <View style={styles.warningBox} key={aviso}>
               <Ionicons name="warning-outline" size={18} color="#B91C1C" />
-              <ScaledText style={styles.warningText}>{latestResult.aviso}</ScaledText>
+              <ScaledText style={styles.warningText}>{aviso}</ScaledText>
             </View>
-          )}
+          ))}
         </View>
       )}
 
@@ -456,7 +470,7 @@ export default function FreteScreen() {
       )}
 
       <View style={styles.historySection}>
-        <ScaledText style={styles.sectionTitle}>HISTORICO DE SIMULACOES</ScaledText>
+        <ScaledText style={styles.sectionTitle}>HISTÓRICO DE SIMULAÇÕES</ScaledText>
         {historicoQuery.isLoading ? (
           <ActivityIndicator style={{ paddingVertical: 20 }} color={primaryColor} />
         ) : historicoQuery.isError ? (
@@ -471,8 +485,8 @@ export default function FreteScreen() {
         ) : (
           <View style={styles.emptyState}>
             <Ionicons name="receipt-outline" size={48} color="#d8d8d8" />
-            <ScaledText style={styles.emptyTitle}>Nenhuma simulacao registrada</ScaledText>
-            <ScaledText style={styles.emptySubtitle}>A primeira simulacao aparecera aqui.</ScaledText>
+            <ScaledText style={styles.emptyTitle}>Nenhuma simulação registrada</ScaledText>
+            <ScaledText style={styles.emptySubtitle}>A primeira simulação aparecerá aqui.</ScaledText>
           </View>
         )}
       </View>

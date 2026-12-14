@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontWeight: "600",
-    width: '100%',
+    textAlign: "center",
   },
 });
 
