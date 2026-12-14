@@ -1,6 +1,27 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { ArquivoGrandeFilter } from '../src/common/filters/arquivo-grande.filter';
 import * as request from 'supertest';
+
+/**
+ * Deixa a aplicacao de teste igual a que vai ao ar.
+ *
+ * Espelha o bootstrap do src/main.ts. Cada spec montava o ValidationPipe por conta propria e
+ * nenhum registrava o ArquivoGrandeFilter, entao o envio acima do limite respondia uma coisa nos
+ * testes e outra em producao. Toda vez que o main.ts ganhar configuracao global, ela entra aqui.
+ */
+export function configurarComoProducao(app: INestApplication) {
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      stopAtFirstError: true,
+    }),
+  );
+  app.useGlobalFilters(new ArquivoGrandeFilter());
+  return app;
+}
 
 // Numero proprio de bancada. Usar "1.0" faria o texto de mentira disputar a versao publicada de
 // verdade, e a trava de publicacao recusaria o seed por tentar trocar o conteudo dela.

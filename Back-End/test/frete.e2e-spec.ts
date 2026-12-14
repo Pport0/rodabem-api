@@ -1,4 +1,4 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { TipoCarga, TipoCombustivel } from '@prisma/client';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getStorageToken } from '@nestjs/throttler';
@@ -6,7 +6,11 @@ import * as request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { OrsService } from '../src/frete/ors.service';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { clearDatabase, createTruck, registerAndLogin,
+import {
+  clearDatabase,
+  configurarComoProducao,
+  createTruck,
+  registerAndLogin,
   semLimiteDeRequisicoes,
 } from './e2e.utils';
 
@@ -31,14 +35,7 @@ describe('Fluxo de frete (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        stopAtFirstError: true,
-      }),
-    );
+    configurarComoProducao(app);
     await app.init();
     await app.listen(0);
 

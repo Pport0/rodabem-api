@@ -1,10 +1,14 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getStorageToken } from '@nestjs/throttler';
 import * as request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { buildUserPayload, clearDatabase, registerAndLogin,
+import {
+  buildUserPayload,
+  clearDatabase,
+  configurarComoProducao,
+  registerAndLogin,
   semLimiteDeRequisicoes,
 } from './e2e.utils';
 
@@ -20,14 +24,7 @@ describe('Dados sensiveis em repouso (e2e)', () => {
       .useValue(semLimiteDeRequisicoes).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        stopAtFirstError: true,
-      }),
-    );
+    configurarComoProducao(app);
     await app.init();
     await app.listen(0);
 

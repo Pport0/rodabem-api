@@ -1,4 +1,4 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getStorageToken } from '@nestjs/throttler';
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,12 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { expurgarAceitesVencidos } from '../prisma/scripts/expurgar-aceites';
 import { publicarTermo } from '../prisma/seeds/termo.seed';
-import { clearDatabase, registerAndLogin, semLimiteDeRequisicoes } from './e2e.utils';
+import {
+  clearDatabase,
+  configurarComoProducao,
+  registerAndLogin,
+  semLimiteDeRequisicoes,
+} from './e2e.utils';
 
 describe('Retencao do aceite do termo (e2e)', () => {
   let app: INestApplication;
@@ -37,14 +42,7 @@ describe('Retencao do aceite do termo (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        stopAtFirstError: true,
-      }),
-    );
+    configurarComoProducao(app);
     await app.init();
     await app.listen(0);
 
