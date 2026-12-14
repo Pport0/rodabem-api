@@ -17,22 +17,34 @@ describe('UsersService', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
-      count: jest.fn(),
+      count: jest.fn(async () => 0),
     },
     caminhao: {
       findUnique: jest.fn(),
+      count: jest.fn(async () => 0),
     },
     documento: {
-      count: jest.fn(),
+      count: jest.fn(async () => 0),
+      findMany: jest.fn(async () => []),
     },
     abastecimento: {
-      count: jest.fn(),
+      count: jest.fn(async () => 0),
+    },
+    simulacaoFrete: {
+      count: jest.fn(async () => 0),
+    },
+    lancamento: {
+      count: jest.fn(async () => 0),
+    },
+    arquivoEnviado: {
+      findMany: jest.fn(async () => []),
     },
     passwordResetToken: {
       deleteMany: jest.fn(),
     },
     aceiteTermo: {
       create: jest.fn(),
+      updateMany: jest.fn(async () => ({ count: 0 })),
     },
     $transaction: jest.fn((argumento: unknown) =>
       typeof argumento === 'function'
@@ -46,6 +58,10 @@ describe('UsersService', () => {
     decrypt: jest.fn((texto: string) => texto.replace('cifrado:', '')),
   };
 
+  const cloudinaryService = {
+    deleteFile: jest.fn(),
+  };
+
   const termosService = {
     vigente: jest.fn(),
     registrarAceite: jest.fn(),
@@ -56,7 +72,12 @@ describe('UsersService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new UsersService(prisma as any, cryptoService as any, termosService as any);
+    service = new UsersService(
+      prisma as any,
+      cryptoService as any,
+      termosService as any,
+      cloudinaryService as any,
+    );
   });
 
  
@@ -84,23 +105,6 @@ describe('UsersService', () => {
 
 
 
-
-  it('deve impedir exclusao de usuario com documentos vinculados', async () => {
-    prisma.user.findUnique.mockResolvedValue({ id: userId });
-    prisma.caminhao.findUnique.mockResolvedValue(null);
-    prisma.documento.count.mockResolvedValue(3);
-
-    await expect(service.remove(userId)).rejects.toThrow(BadRequestException);
-  });
-
-  it('deve impedir exclusao de usuario com abastecimentos vinculados', async () => {
-    prisma.user.findUnique.mockResolvedValue({ id: userId });
-    prisma.caminhao.findUnique.mockResolvedValue(null);
-    prisma.documento.count.mockResolvedValue(0);
-    prisma.abastecimento.count.mockResolvedValue(2);
-
-    await expect(service.remove(userId)).rejects.toThrow(BadRequestException);
-  });
 
   it('deve lancar erro ao excluir usuario inexistente', async () => {
     prisma.user.findUnique.mockResolvedValue(null);
@@ -183,19 +187,52 @@ describe('UsersService', () => {
 
   });
 
-  describe('ordem das verificacoes na exclusao', () => {
+  describe('exclusao da conta', () => {
     beforeEach(() => {
       prisma.user.findUnique.mockResolvedValue({ id: userId });
+      prisma.user.delete.mockResolvedValue({ id: userId });
     });
 
-
-
-
-    it('deve orientar a remover o vinculo antes de excluir', async () => {
+    it('deve excluir a conta mesmo com caminhao, documentos e demais registros', async () => {
       prisma.caminhao.findUnique.mockResolvedValue({ id: 10, userId });
 
+      const resultado = await service.remove(userId);
+
+      expect(prisma.user.delete).toHaveBeenCalledWith({ where: { id: userId } });
+      expect(resultado.message).toBe('Usuário excluído com sucesso!');
+    });
+
+    it('deve apagar do armazenamento os arquivos do usuario', async () => {
+      prisma.documento.findMany.mockResolvedValue([{ publicId: 'rodabem/cnh' }]);
+      prisma.arquivoEnviado.findMany.mockResolvedValue([
+        { publicId: 'rodabem/cnh' },
+        { publicId: 'rodabem/enviado-sem-documento' },
+      ]);
+
+      await service.remove(userId);
+
+      expect(cloudinaryService.deleteFile).toHaveBeenCalledWith('rodabem/cnh');
+      expect(cloudinaryService.deleteFile).toHaveBeenCalledWith(
+        'rodabem/enviado-sem-documento',
+      );
+      expect(cloudinaryService.deleteFile).toHaveBeenCalledTimes(2);
+    });
+
+    it('deve concluir a exclusao mesmo quando o armazenamento falha', async () => {
+      prisma.documento.findMany.mockResolvedValue([{ publicId: 'rodabem/cnh' }]);
+      cloudinaryService.deleteFile.mockRejectedValue(new Error('cloudinary fora'));
+
+      const resultado = await service.remove(userId);
+
+      expect(prisma.user.delete).toHaveBeenCalled();
+      expect(resultado.message).toBe('Usuário excluído com sucesso!');
+    });
+
+    it('deve acusar quando algum registro do usuario sobrevive a exclusao', async () => {
+      prisma.abastecimento.count.mockResolvedValue(4);
+
       await expect(service.remove(userId)).rejects.toThrow(
-        /Remova o caminhão primeiro/,
+        /não removeu todos os dados/,
       );
     });
   });

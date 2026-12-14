@@ -3,6 +3,8 @@ import {
   ConflictException,
   NotFoundException,
   BadRequestException,
+  InternalServerErrorException,
+  Logger,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
@@ -10,14 +12,18 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { createHash } from '../common/utils/crypto.util';
 import { isValidCPF } from './validators/cpf.validator';
 import { CryptoService } from '../crypto/crypto.service';
+import { CloudinaryService } from '../caminhao/scan/cloudinary.service';
 import { TermosService } from '../termos/termos.service';
 
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(
     private prisma: PrismaService,
     private cryptoService: CryptoService,
     private termosService: TermosService,
+    private cloudinaryService: CloudinaryService,
   ) {}
 
   async create(dto: CreateUserDto & { termoVersao: string }, ip?: string, userAgent?: string) {
@@ -161,29 +167,78 @@ export class UsersService {
     const user = await this.prisma.user.findUnique({ where: { id } });
     if (!user) throw new NotFoundException('Usuário não encontrado');
 
-    const caminhao = await this.prisma.caminhao.findUnique({ where: { userId: id } });
-    if (caminhao) {
-      throw new BadRequestException(
-        'Não é possível excluir o usuário pois ele possui um caminhão cadastrado. Remova o caminhão primeiro.',
-      );
-    }
+    await this.apagarArquivosDoUsuario(id);
 
-    const documentos = await this.prisma.documento.count({ where: { userId: id } });
-    if (documentos > 0) {
-      throw new BadRequestException(
-        'Não é possível excluir o usuário pois ele possui documentos cadastrados. Remova os documentos primeiro.',
-      );
-    }
+    // O aceite do termo nao vai junto: ele e a prova de que esta pessoa concordou, e o proprio
+    // termo reserva esse registro por ate cinco anos apos a exclusao. A chave estrangeira vira
+    // nula quando o usuario sai, entao quem ele identificava precisa ficar gravado aqui antes.
+    await this.prisma.aceiteTermo.updateMany({
+      where: { userId: id },
+      data: {
+        titularNome: user.nome,
+        titularEmail: user.email,
+        titularCpf: user.cpfEncrypted,
+        excluidoEm: new Date(),
+      },
+    });
 
-    const abastecimentos = await this.prisma.abastecimento.count({ where: { userId: id } });
-    if (abastecimentos > 0) {
-      throw new BadRequestException(
-        'Não é possível excluir o usuário pois ele possui abastecimentos cadastrados. Remova os abastecimentos primeiro.',
-      );
-    }
-
+    // O banco apaga em cascata o caminhao, documentos, abastecimentos, simulacoes e lancamentos.
     await this.prisma.user.delete({ where: { id } });
+
+    const sobrou = await this.contarVinculos(id);
+    if (sobrou > 0) {
+      throw new InternalServerErrorException(
+        'A exclusão não removeu todos os dados do usuário. Nenhum dado foi perdido; tente novamente.',
+      );
+    }
+
     return { message: 'Usuário excluído com sucesso!' };
+  }
+
+  // Os arquivos vivem fora do banco, entao a cascata nao os alcanca. Falha do Cloudinary nao pode
+  // travar a exclusao: o titular tem direito a sair, e o arquivo orfao fica registrado no log.
+  private async apagarArquivosDoUsuario(userId: number) {
+    const [documentos, enviados] = await Promise.all([
+      this.prisma.documento.findMany({
+        where: { userId, publicId: { not: null } },
+        select: { publicId: true },
+      }),
+      this.prisma.arquivoEnviado.findMany({
+        where: { userId },
+        select: { publicId: true },
+      }),
+    ]);
+
+    const publicIds = new Set<string>();
+    for (const doc of documentos) if (doc.publicId) publicIds.add(doc.publicId);
+    for (const enviado of enviados) publicIds.add(enviado.publicId);
+
+    for (const publicId of publicIds) {
+      try {
+        await this.cloudinaryService.deleteFile(publicId);
+      } catch (err: unknown) {
+        this.logger.warn(
+          'Arquivo nao removido na exclusao da conta (publicId: ' +
+            publicId +
+            '): ' +
+            (err instanceof Error ? err.message : 'erro desconhecido'),
+        );
+      }
+    }
+  }
+
+  private async contarVinculos(userId: number) {
+    const [usuario, caminhoes, documentos, abastecimentos, simulacoes, lancamentos] =
+      await Promise.all([
+        this.prisma.user.count({ where: { id: userId } }),
+        this.prisma.caminhao.count({ where: { userId } }),
+        this.prisma.documento.count({ where: { userId } }),
+        this.prisma.abastecimento.count({ where: { userId } }),
+        this.prisma.simulacaoFrete.count({ where: { userId } }),
+        this.prisma.lancamento.count({ where: { userId } }),
+      ]);
+
+    return usuario + caminhoes + documentos + abastecimentos + simulacoes + lancamentos;
   }
 
   async alterarSenha(id: number, dto: { senhaAtual: string; novaSenha: string }) {

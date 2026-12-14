@@ -147,7 +147,7 @@ export default function Perfil() {
   const handleDeleteAccount = () => {
     Alert.alert(
       "Excluir conta",
-      "Tem certeza que deseja excluir sua conta permanentemente? Esta ação não pode ser desfeita.",
+      "Isso apaga sua conta e todos os seus dados: caminhão, documentos e arquivos, abastecimentos, simulações e lançamentos. Não há como desfazer.",
       [
         { text: "Cancelar", style: "cancel" },
         {
@@ -366,8 +366,9 @@ export default function Perfil() {
             )}
           </TouchableOpacity>
           <ScaledText style={styles.dangerHint}>
-            A conta só pode ser excluída se não houver caminhão, documentos,
-            abastecimentos ou simulações de frete cadastrados.
+            Excluir a conta apaga também o caminhão, os documentos e arquivos
+            enviados, os abastecimentos, as simulações de frete e os lançamentos
+            financeiros. Não há como recuperar depois.
           </ScaledText>
         </View>
       </ScrollView>

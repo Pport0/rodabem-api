@@ -70,7 +70,7 @@ model Caminhao {
   numeroEixos   Int?
 
   userId Int  @unique
-  user   User @relation(fields: [userId], references: [id])
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -96,10 +96,10 @@ model Documento {
   publicId   String?
 
   userId Int
-  user   User @relation(fields: [userId], references: [id])
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   caminhaoId Int?
-  caminhao   Caminhao? @relation(fields: [caminhaoId], references: [id])
+  caminhao   Caminhao? @relation(fields: [caminhaoId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
 
@@ -149,10 +149,10 @@ model Abastecimento {
   observacao String?
 
   userId Int
-  user   User @relation(fields: [userId], references: [id])
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   caminhaoId Int
-  caminhao   Caminhao @relation(fields: [caminhaoId], references: [id])
+  caminhao   Caminhao @relation(fields: [caminhaoId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -221,10 +221,10 @@ model SimulacaoFrete {
   valorSugerido           Float?
 
   userId Int
-  user   User @relation(fields: [userId], references: [id])
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   caminhaoId Int
-  caminhao   Caminhao @relation(fields: [caminhaoId], references: [id])
+  caminhao   Caminhao @relation(fields: [caminhaoId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
 
@@ -282,17 +282,26 @@ model TermoUso {
 
 model AceiteTermo {
   id        Int      @id @default(autoincrement())
-  userId    Int
+  userId    Int?
   termoId   Int
   aceitoEm  DateTime @default(now())
   ip        String?
   userAgent String?
 
-  user  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Preenchidos no momento da exclusao da conta. O aceite sobrevive ao titular para a defesa de
+  // direitos (item 13.2 do termo, art. 16 II da LGPD), e um aceite sem dono nao serviria para
+  // isso: provaria que alguem concordou, nunca quem. O CPF e guardado cifrado, como no cadastro.
+  titularNome  String?
+  titularEmail String?
+  titularCpf   String?
+  excluidoEm   DateTime?
+
+  user  User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   termo TermoUso @relation(fields: [termoId], references: [id])
 
   @@unique([userId, termoId])
   @@index([userId])
+  @@index([excluidoEm])
   @@map("aceites_termo")
 }
 
@@ -321,8 +330,8 @@ model Lancamento {
   caminhaoId Int
   createdAt  DateTime            @default(now())
   updatedAt  DateTime            @updatedAt
-  usuario    User                @relation(fields: [userId], references: [id])
-  caminhao   Caminhao            @relation(fields: [caminhaoId], references: [id])
+  usuario    User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caminhao   Caminhao            @relation(fields: [caminhaoId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([caminhaoId])

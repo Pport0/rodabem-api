@@ -1,6 +1,7 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getStorageToken } from '@nestjs/throttler';
+import { TipoCombustivel } from '@prisma/client';
 import * as request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -372,31 +373,76 @@ describe('Usuarios (e2e)', () => {
         .expect(200);
     });
 
-    it('deve impedir exclusao quando ha caminhao vinculado', async () => {
+    it('deve excluir a conta em uma unica chamada, com caminhao e registros vinculados', async () => {
       const { token, id } = await autenticar('300045');
-      await createTruck(app, token).expect(201);
+      const caminhao = await createTruck(app, token).expect(201);
+      const caminhaoId = caminhao.body.caminhao.id;
 
-      const resposta = await request(app.getHttpServer())
+      await request(app.getHttpServer())
+        .post('/documentos')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          nome: 'CNH',
+          numero: '123123123',
+          dataEmissao: new Date(Date.now() - 365 * 86400000).toISOString(),
+          dataVencimento: new Date(Date.now() + 365 * 86400000).toISOString(),
+          caminhaoId,
+        })
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post('/abastecimentos')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          tipoCombustivel: TipoCombustivel.DIESEL_S10,
+          precoPorLitro: 6.39,
+          totalLitros: 100,
+          quilometragem: 180000,
+        })
+        .expect(201);
+
+      await request(app.getHttpServer())
         .delete(`/users/${id}`)
         .set('Authorization', `Bearer ${token}`)
-        .expect(400);
+        .expect(200);
 
-      expect(resposta.body.message).toMatch(/caminhão cadastrado/);
+      expect(await prisma.user.count({ where: { id } })).toBe(0);
+      expect(await prisma.caminhao.count({ where: { userId: id } })).toBe(0);
+      expect(await prisma.documento.count({ where: { userId: id } })).toBe(0);
+      expect(await prisma.abastecimento.count({ where: { userId: id } })).toBe(0);
     });
 
-    it('deve manter o usuario ativo apos recusar a exclusao por vinculo', async () => {
+    it('nao deve aceitar o token de uma conta excluida', async () => {
       const { token, id } = await autenticar('300046');
       await createTruck(app, token).expect(201);
 
       await request(app.getHttpServer())
         .delete(`/users/${id}`)
         .set('Authorization', `Bearer ${token}`)
-        .expect(400);
+        .expect(200);
 
       await request(app.getHttpServer())
         .get('/users/me')
         .set('Authorization', `Bearer ${token}`)
+        .expect(401);
+    });
+
+    it('deve recusar como sessao invalida, e nao como termo pendente, o token da conta excluida', async () => {
+      // A conta apagada nao tem aceite de termo porque nao tem dono. Sem esta distincao o
+      // aplicativo entende "precisa aceitar o termo" e abre a tela do termo em vez do login.
+      const { token, id } = await autenticar('300047');
+
+      await request(app.getHttpServer())
+        .delete(`/users/${id}`)
+        .set('Authorization', `Bearer ${token}`)
         .expect(200);
+
+      const resposta = await request(app.getHttpServer())
+        .get('/documentos')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(401);
+
+      expect(resposta.body.code).toBeUndefined();
     });
 
     it('deve exigir autenticacao', async () => {
