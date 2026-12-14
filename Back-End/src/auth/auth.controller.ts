@@ -1,6 +1,10 @@
 import { Controller, Post, Body, UseGuards, Req, BadRequestException } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
+import {
+  ConcluirRecuperacaoDto,
+  SolicitarRecuperacaoDto,
+} from './dto/recuperacao-senha.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
@@ -27,23 +31,17 @@ export class AuthController {
 
   @Throttle({ default: { limit: 5, ttl: 900000 } })
   @Post('forgot-password')
-  forgotPassword(@Body('email') email: string) {
-    if (!email) {
-      throw new BadRequestException('E-mail é obrigatório.');
-    }
-    return this.authService.solicitarRecuperacaoSenha(email);
+  forgotPassword(@Body() dto: SolicitarRecuperacaoDto) {
+    return this.authService.solicitarRecuperacaoSenha(dto.email);
   }
 
   
   @Post('reset-password')
-  resetPassword(
-    @Body('email') email: string,
-    @Body('codigo') codigo: string,
-    @Body('novaSenha') novaSenha: string,
-  ) {
-    if (!email || !codigo || !novaSenha) {
-      throw new BadRequestException('E-mail, código e nova senha são obrigatórios.');
-    }
-    return this.authService.concluirRecuperacaoSenha(email, codigo, novaSenha);
+  resetPassword(@Body() dto: ConcluirRecuperacaoDto) {
+    return this.authService.concluirRecuperacaoSenha(
+      dto.email,
+      dto.codigo,
+      dto.novaSenha,
+    );
   }
 }
