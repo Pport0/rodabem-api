@@ -13,7 +13,7 @@ import { router } from "expo-router";
 import {
   ActivityIndicator,
   Alert,
-  FlatList,
+  SectionList,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -47,6 +47,13 @@ export default function MeusDocumentos() {
     [{ text: "Cancelar", style: "cancel" }, { text: "Excluir", style: "destructive", onPress: () => item.id && deleteMutation.mutate(item.id) }],
   );
 
+  const doMotorista = (documentos ?? []).filter((d: any) => d.vinculo !== "CAMINHAO");
+  const doVeiculo = (documentos ?? []).filter((d: any) => d.vinculo === "CAMINHAO");
+  const secoes = [
+    { title: "DOCUMENTOS DO MOTORISTA", data: doMotorista },
+    { title: "DOCUMENTOS DO VEÍCULO", data: doVeiculo },
+  ].filter((secao) => secao.data.length > 0);
+
   return (
     <View style={styles.container}>
       {isLoading ? (
@@ -61,17 +68,18 @@ export default function MeusDocumentos() {
           onRetry={() => { void refetch(); }}
         />
       ) : (
-        <FlatList
-          data={documentos}
+        <SectionList
+          sections={secoes}
           keyExtractor={(item) => String(item.id)}
           renderItem={({ item }) => <DocumentoCard documento={item} onEdit={() => router.push({ pathname: "/documentos/editar", params: { id: String(item.id), nome: item.nome, numero: item.numero, dataEmissao: item.dataEmissao, dataVencimento: item.dataVencimento, observacao: item.observacao ?? "" } } as any)} onDelete={() => confirmDelete(item)} onViewFile={() => item.id && router.push({ pathname: "/documentos/arquivo/[id]", params: { id: String(item.id) } } as any)} />}
+          renderSectionHeader={({ section }) => (
+            <ScaledText style={styles.sectionTitle}>{section.title}</ScaledText>
+          )}
+          stickySectionHeadersEnabled={false}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           onRefresh={refetch}
           refreshing={isLoading}
-          ListHeaderComponent={
-            <ScaledText style={styles.sectionTitle}>DOCUMENTOS DO MOTORISTA</ScaledText>
-          }
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <Ionicons

@@ -84,7 +84,7 @@ export default function EditarDocumento() {
   const { mutate, isPending } = useMutation({
     mutationFn: (data: UpdateDocumentoDto) => {
       if (!documentoId) {
-        throw new Error('Documento invalido');
+        throw new Error('Documento inválido');
       }
 
       return updateDocumento(documentoId, data);
@@ -109,7 +109,7 @@ export default function EditarDocumento() {
   const validate = () => {
     const newErrors: FormErrors = validateDocumento({ nome, numero, dataEmissao, dataVencimento });
 
-    if (!documentoId) newErrors.id = 'Documento invalido para edicao';
+    if (!documentoId) newErrors.id = 'Documento inválido para edição';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -123,7 +123,7 @@ export default function EditarDocumento() {
       numero: numero.trim(),
       dataEmissao: dataEmissao!.toISOString(),
       dataVencimento: dataVencimento!.toISOString(),
-      observacao: observacao.trim() || undefined,
+      observacao: observacao.trim(),
     });
   };
 
@@ -160,9 +160,9 @@ export default function EditarDocumento() {
         </View>
 
         <View style={styles.fieldContainer}>
-          <ScaledText style={styles.label}>NUMERO *</ScaledText>
+          <ScaledText style={styles.label}>NÚMERO *</ScaledText>
           <Input
-            placeholder="Numero do documento"
+            placeholder="Número do documento"
             value={numero}
             onChangeText={setNumero}
           />
@@ -174,7 +174,7 @@ export default function EditarDocumento() {
         <View style={styles.row}>
           <View style={styles.dateColumn}>
             <DateField
-              label="DATA DE EMISSAO *"
+              label="DATA DE EMISSÃO *"
               value={dataEmissao}
               onChange={setDataEmissao}
               error={errors.dataEmissao}
@@ -191,9 +191,9 @@ export default function EditarDocumento() {
         </View>
 
         <View style={styles.fieldContainer}>
-          <ScaledText style={styles.label}>OBSERVACAO</ScaledText>
+          <ScaledText style={styles.label}>OBSERVAÇÃO</ScaledText>
           <Input
-            placeholder="Observacoes adicionais (opcional)"
+            placeholder="Observações adicionais (opcional)"
             value={observacao}
             onChangeText={setObservacao}
             multiline

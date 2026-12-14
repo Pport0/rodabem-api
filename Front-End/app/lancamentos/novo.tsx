@@ -1,6 +1,7 @@
 import ScaledText from '@/components/scaledText';
 import { CategoriaLancamento, LancamentoInput, TipoLancamento } from "@/@types/lancamento";
 import Input from "@/components/input";
+import { QueryErrorState } from "@/components/queryErrorState";
 import colors from "@/constants/colors";
 import { createLancamento, getLancamento, updateLancamento } from "@/services/lancamentoService";
 import { Toast } from "@/shared/ui/molecules/Toast";
@@ -72,6 +73,7 @@ export default function NovoLancamentoScreen() {
   };
 
   if (id && launchQuery.isLoading) return <View style={styles.center}><ActivityIndicator size="large" color={primary} /></View>;
+  if (id && launchQuery.isError) return <QueryErrorState message="Não foi possível carregar este lançamento." onRetry={() => { void launchQuery.refetch(); }} />;
   return <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <ScaledText style={styles.label}>Tipo de lançamento</ScaledText>

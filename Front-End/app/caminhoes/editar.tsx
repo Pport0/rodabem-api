@@ -69,7 +69,7 @@ export default function EditarCaminhao() {
     mutationFn: (payload: UpdateCaminhaoDto) => updateCaminhao(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['caminhao'] });
-      Toast.show('Caminhao atualizado com sucesso', {
+      Toast.show('Caminhão atualizado com sucesso', {
         type: 'success',
         backgroundColor: '#10B981',
       });
@@ -130,8 +130,8 @@ export default function EditarCaminhao() {
       placa: placa.trim().toUpperCase(),
       modelo: modelo.trim(),
       renavam: renavam.replace(/\D/g, ''),
-      marca: marca.trim() || undefined,
-      cor: cor.trim() || undefined,
+      marca: marca.trim(),
+      cor: cor.trim(),
       anoFabricacao: anoFabricacao ? Number(anoFabricacao) : undefined,
       numeroEixos: Number(numeroEixos),
     });
@@ -160,7 +160,7 @@ export default function EditarCaminhao() {
     return (
       <View style={loadingStyles.container}>
         <ScaledText style={loadingStyles.emptyText}>
-          Nenhum caminhao cadastrado para edicao.
+          Nenhum caminhão cadastrado para edição.
         </ScaledText>
       </View>
     );
@@ -179,14 +179,14 @@ export default function EditarCaminhao() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.titleContainer}>
-          <ScaledText style={styles.title}>EDITAR CAMINHAO</ScaledText>
-          <ScaledText style={styles.subtitle}>Atualize os dados do veiculo</ScaledText>
+          <ScaledText style={styles.title}>EDITAR CAMINHÃO</ScaledText>
+          <ScaledText style={styles.subtitle}>Atualize os dados do veículo</ScaledText>
         </View>
 
         <View style={styles.divider} />
 
         <ScaledText style={[styles.groupLabel, { color: primaryColor }]}>
-          DADOS OBRIGATORIOS
+          DADOS OBRIGATÓRIOS
         </ScaledText>
 
         <View style={styles.fieldContainer}>
@@ -231,7 +231,7 @@ export default function EditarCaminhao() {
         </View>
 
         <View style={styles.fieldContainer}>
-          <ScaledText style={styles.label}>NUMERO DE EIXOS *</ScaledText>
+          <ScaledText style={styles.label}>NÚMERO DE EIXOS</ScaledText>
           <Input
             placeholder="Ex: 6"
             value={numeroEixos}
@@ -272,7 +272,7 @@ export default function EditarCaminhao() {
         </View>
 
         <View style={styles.fieldContainer}>
-          <ScaledText style={styles.label}>ANO DE FABRICACAO</ScaledText>
+          <ScaledText style={styles.label}>ANO DE FABRICAÇÃO</ScaledText>
           <Input
             placeholder="Ex: 2022"
             value={anoFabricacao}

@@ -53,6 +53,7 @@ export default function NovoDocumento() {
   const [observacao, setObservacao] = useState("");
   const [publicId, setPublicId] = useState("");
   const [scanMessage, setScanMessage] = useState("");
+  const [escaneando, setEscaneando] = useState(false);
   const [scanConfidence, setScanConfidence] = useState<"alta" | "media" | "baixa" | "">("");
   const [vincularAoCaminhao, setVincularAoCaminhao] = useState(Boolean(caminhaoId || meuCaminhao?.id));
   const [errors, setErrors] = useState<DocumentoFormErrors>({});
@@ -128,6 +129,8 @@ export default function NovoDocumento() {
   };
 
   const pickFileAndScan = async (source: ScanSource) => {
+    if (escaneando) return;
+    setEscaneando(true);
     try {
       const file = await pickScanFile(source, "documento");
       if (!file) return;
@@ -143,6 +146,8 @@ export default function NovoDocumento() {
         type: "error",
         backgroundColor: "#E53E3E",
       });
+    } finally {
+      setEscaneando(false);
     }
   };
 
@@ -188,7 +193,7 @@ export default function NovoDocumento() {
               Envie a foto ou PDF e preencha o documento automaticamente.
             </ScaledText>
             <ScaledText style={styles.heroSubtitle}>
-              O OCR tenta extrair nome, numero e datas para acelerar o cadastro.
+              O OCR tenta extrair nome, número e datas para acelerar o cadastro.
             </ScaledText>
           </View>
           <View style={[styles.heroIcon, { backgroundColor: primaryColor }]}>
@@ -198,17 +203,19 @@ export default function NovoDocumento() {
 
         <View style={styles.scanActions}>
           <TouchableOpacity
-            style={[styles.scanButton, { backgroundColor: primaryColor }]}
+            style={[styles.scanButton, { backgroundColor: primaryColor, opacity: escaneando ? 0.7 : 1 }]}
             onPress={() => pickFileAndScan("camera")}
+            disabled={escaneando}
             activeOpacity={0.85}
           >
             <Ionicons name="camera-outline" size={18} color="#fff" />
-            <ScaledText style={styles.scanButtonText}>Escanear camera</ScaledText>
+            <ScaledText style={styles.scanButtonText}>{escaneando ? "Lendo o arquivo..." : "Escanear camera"}</ScaledText>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.secondaryButton}
+            style={[styles.secondaryButton, { opacity: escaneando ? 0.7 : 1 }]}
             onPress={() => pickFileAndScan("document")}
+            disabled={escaneando}
             activeOpacity={0.85}
           >
             <Ionicons name="document-attach-outline" size={18} color={primaryColor} />
@@ -236,7 +243,7 @@ export default function NovoDocumento() {
               <ScaledText style={styles.linkCardTitle}>Vincular ao meu caminhão</ScaledText>
               <ScaledText style={styles.linkCardSubtitle}>
                 {caminhaoId
-                  ? "Este documento sera vinculado ao caminhão selecionado."
+                  ? "Este documento será vinculado ao caminhão selecionado."
                   : "Se ligado, o documento entra no contexto do caminhão atual."}
               </ScaledText>
             </View>
@@ -274,9 +281,9 @@ export default function NovoDocumento() {
         </View>
 
         <View style={styles.fieldContainer}>
-          <ScaledText style={styles.label}>NUMERO *</ScaledText>
+          <ScaledText style={styles.label}>NÚMERO *</ScaledText>
           <Input
-            placeholder="Numero do documento"
+            placeholder="Número do documento"
             value={numero}
             onChangeText={setNumero}
           />
@@ -286,7 +293,7 @@ export default function NovoDocumento() {
         <View style={styles.row}>
           <View style={styles.flexField}>
             <DateField
-              label="DATA DE EMISSAO *"
+              label="DATA DE EMISSÃO *"
               value={dataEmissao}
               onChange={setDataEmissao}
               error={errors.dataEmissao}
@@ -303,9 +310,9 @@ export default function NovoDocumento() {
         </View>
 
         <View style={styles.fieldContainer}>
-          <ScaledText style={styles.label}>OBSERVACAO</ScaledText>
+          <ScaledText style={styles.label}>OBSERVAÇÃO</ScaledText>
           <Input
-            placeholder="Observacoes adicionais (opcional)"
+            placeholder="Observações adicionais (opcional)"
             value={observacao}
             onChangeText={setObservacao}
             multiline

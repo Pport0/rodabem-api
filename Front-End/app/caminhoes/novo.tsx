@@ -55,6 +55,7 @@ export default function NovoCaminhao() {
   const [especieTipo, setEspecieTipo] = useState("");
   const [chassi, setChassi] = useState("");
   const [scanMessage, setScanMessage] = useState("");
+  const [escaneando, setEscaneando] = useState(false);
   const [scanConfidence, setScanConfidence] = useState<"alta" | "media" | "baixa" | "">("");
   const [scanFileProcessed, setScanFileProcessed] = useState(false);
   const [errors, setErrors] = useState<CaminhaoFormErrors>({});
@@ -86,7 +87,7 @@ export default function NovoCaminhao() {
     mutationFn: (caminhao: CreateCaminhaoDto) => createCaminhao(caminhao),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["caminhao"] });
-      Toast.show("Caminhao cadastrado com sucesso", {
+      Toast.show("Caminhão cadastrado com sucesso", {
         type: "success",
         backgroundColor: "#10B981",
       });
@@ -94,7 +95,7 @@ export default function NovoCaminhao() {
     },
     onError: (error: any) => {
       const message =
-        error?.response?.data?.message || "Erro ao cadastrar caminhao";
+        error?.response?.data?.message || "Erro ao cadastrar caminhão";
       Toast.show(Array.isArray(message) ? message[0] : message, {
         type: "error",
         backgroundColor: "#E53E3E",
@@ -106,7 +107,7 @@ export default function NovoCaminhao() {
     mutationFn: (caminhao: CreateCaminhaoDto) => updateCaminhao(caminhao),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["caminhao"] });
-      Toast.show("Caminhao atualizado com sucesso", {
+      Toast.show("Caminhão atualizado com sucesso", {
         type: "success",
         backgroundColor: "#10B981",
       });
@@ -114,7 +115,7 @@ export default function NovoCaminhao() {
     },
     onError: (error: any) => {
       const message =
-        error?.response?.data?.message || "Erro ao atualizar caminhao";
+        error?.response?.data?.message || "Erro ao atualizar caminhão";
       Toast.show(Array.isArray(message) ? message[0] : message, {
         type: "error",
         backgroundColor: "#E53E3E",
@@ -156,6 +157,8 @@ export default function NovoCaminhao() {
   };
 
   const pickFileAndScan = async (source: ScanSource) => {
+    if (escaneando) return;
+    setEscaneando(true);
     try {
       const file = await pickScanFile(source, "caminhao");
       if (!file) return;
@@ -171,6 +174,8 @@ export default function NovoCaminhao() {
         type: "error",
         backgroundColor: "#E53E3E",
       });
+    } finally {
+      setEscaneando(false);
     }
   };
 
@@ -225,11 +230,11 @@ export default function NovoCaminhao() {
         <View style={styles.heroCard}>
           <View style={styles.heroText}>
             <ScaledText style={styles.heroEyebrow}>
-              {isEditing ? "EDITAR CAMINHAO" : "SCAN DO CAMINHAO"}
+              {isEditing ? "EDITAR CAMINHÃO" : "SCAN DO CAMINHÃO"}
             </ScaledText>
             <ScaledText style={styles.heroTitle}>
               {isEditing
-                ? "Revise os dados extraidos e salve as alteracoes."
+                ? "Revise os dados extraídos e salve as alterações."
                 : "Envie a foto ou PDF e preencha o cadastro automaticamente."}
             </ScaledText>
             <ScaledText style={styles.heroSubtitle}>
@@ -243,17 +248,19 @@ export default function NovoCaminhao() {
 
         <View style={styles.scanActions}>
           <TouchableOpacity
-            style={[styles.scanButton, { backgroundColor: primaryColor }]}
+            style={[styles.scanButton, { backgroundColor: primaryColor, opacity: escaneando ? 0.7 : 1 }]}
             onPress={() => pickFileAndScan("camera")}
+            disabled={escaneando}
             activeOpacity={0.85}
           >
             <Ionicons name="camera-outline" size={18} color="#fff" />
-            <ScaledText style={styles.scanButtonText}>Escanear camera</ScaledText>
+            <ScaledText style={styles.scanButtonText}>{escaneando ? "Lendo o arquivo..." : "Escanear camera"}</ScaledText>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.secondaryButton}
+            style={[styles.secondaryButton, { opacity: escaneando ? 0.7 : 1 }]}
             onPress={() => pickFileAndScan("document")}
+            disabled={escaneando}
             activeOpacity={0.85}
           >
             <Ionicons name="document-attach-outline" size={18} color={primaryColor} />
@@ -277,7 +284,7 @@ export default function NovoCaminhao() {
 
         <View style={styles.divider} />
 
-        <ScaledText style={[styles.groupLabel, { color: primaryColor }]}>DADOS OBRIGATORIOS</ScaledText>
+        <ScaledText style={[styles.groupLabel, { color: primaryColor }]}>DADOS OBRIGATÓRIOS</ScaledText>
 
         <View style={styles.fieldContainer}>
             <ScaledText style={styles.label}>PLACA *</ScaledText>
@@ -315,7 +322,7 @@ export default function NovoCaminhao() {
         </View>
 
         <View style={styles.fieldContainer}>
-          <ScaledText style={styles.label}>NUMERO DE EIXOS *</ScaledText>
+          <ScaledText style={styles.label}>NÚMERO DE EIXOS</ScaledText>
           <Input
             placeholder="Ex: 6"
             value={numeroEixos}
@@ -350,7 +357,7 @@ export default function NovoCaminhao() {
         </View>
 
         <View style={styles.fieldContainer}>
-          <ScaledText style={styles.label}>ANO DE FABRICACAO</ScaledText>
+          <ScaledText style={styles.label}>ANO DE FABRICAÇÃO</ScaledText>
           <Input
             placeholder="Ex: 2022"
             value={anoFabricacao}
@@ -368,7 +375,7 @@ export default function NovoCaminhao() {
 
         <View style={styles.row}>
           <View style={styles.flexField}>
-            <ScaledText style={styles.label}>ESPECIE/TIPO</ScaledText>
+            <ScaledText style={styles.label}>ESPÉCIE/TIPO</ScaledText>
             <Input
               placeholder="Ex: Carga"
               value={especieTipo}
@@ -381,7 +388,7 @@ export default function NovoCaminhao() {
           <View style={styles.flexField}>
             <ScaledText style={styles.label}>CHASSI</ScaledText>
             <Input
-              placeholder="Numero do chassi"
+              placeholder="Número do chassi"
               value={chassi}
               onChangeText={setChassi}
               autoCapitalize="characters"
@@ -404,7 +411,7 @@ export default function NovoCaminhao() {
             <ActivityIndicator color="#fff" />
           ) : (
             <ScaledText style={styles.submitButtonText}>
-              {isEditing ? "SALVAR ALTERACOES" : "CADASTRAR CAMINHAO"}
+              {isEditing ? "SALVAR ALTERAÇÕES" : "CADASTRAR CAMINHÃO"}
             </ScaledText>
           )}
         </TouchableOpacity>
