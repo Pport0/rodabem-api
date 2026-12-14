@@ -58,6 +58,7 @@ export interface RelatorioAbastecimentosResponse {
     | "quilometragem"
     | "tipoCombustivel"
     | "precoPorLitro"
+    | "observacao"
   >>;
 }
 
