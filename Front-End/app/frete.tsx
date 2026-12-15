@@ -30,8 +30,8 @@ const loadOptions: { value: TipoCarga; label: string }[] = [
   { value: "NEOGRANEL", label: "Neogranel" },
   { value: "GRANEL_PRESSURIZADO", label: "Granel pressurizada" },
   { value: "PERIGOSA_GERAL", label: "Perigosa geral" },
-  { value: "PERIGOSA_GRANEL_SOLIDO", label: "Perigosa granel solido" },
-  { value: "PERIGOSA_GRANEL_LIQUIDO", label: "Perigosa granel liquido" },
+  { value: "PERIGOSA_GRANEL_SOLIDO", label: "Perigosa granel sólido" },
+  { value: "PERIGOSA_GRANEL_LIQUIDO", label: "Perigosa granel líquido" },
   { value: "PERIGOSA_FRIGORIFICADA", label: "Perigosa frigorificada" },
   { value: "PERIGOSA_CONTEINERIZADA", label: "Perigosa conteinerizada" },
 ];
