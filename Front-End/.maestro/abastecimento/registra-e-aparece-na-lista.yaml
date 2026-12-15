@@ -1,21 +1,12 @@
 appId: com.anonymous.rodabem
 name: abastecimento - registra e aparece na listagem
 ---
-- runScript: ../_comum/identidade.js
-- runFlow: ../_comum/abrir.yaml
-- tapOn: "CRIAR CONTA"
-- runFlow:
-    file: ../_comum/preencher-cadastro.yaml
+- runScript:
+    file: ../_comum/conta.js
     env:
-      NOME: ${output.nome}
-      CPF: ${output.cpf}
-      TELEFONE: ${output.telefone}
-      EMAIL: ${output.email}
-      SENHA: ${output.senha}
-- scrollUntilVisible:
-    element: "CONTINUAR"
-    direction: DOWN
-- tapOn: "CONTINUAR"
+      INDICE: "53"
+- runFlow: ../_comum/abrir.yaml
+- tapOn: "ENTRAR"
 - extendedWaitUntil:
     visible: "Insira suas credenciais para acessar"
     timeout: 30000
@@ -24,39 +15,6 @@ name: abastecimento - registra e aparece na listagem
     env:
       CREDENCIAL: ${output.telefone}
       SENHA: ${output.senha}
-- extendedWaitUntil:
-    visible: "O que você precisa hoje?"
-    timeout: 30000
-- tapOn: "MEU CAMINHÃO"
-- scrollUntilVisible:
-    element: "Cadastrar Caminhão"
-    direction: DOWN
-    timeout: 30000
-- tapOn: "Cadastrar Caminhão"
-- extendedWaitUntil:
-    visible: "ABC1234 ou ABC1D23"
-    timeout: 30000
-- tapOn: "ABC1234 ou ABC1D23"
-- inputText: "RDB1A23"
-- runFlow: ../_comum/fechar-teclado.yaml
-- tapOn: "Ex: Scania R450"
-- inputText: "Scania R450"
-- runFlow: ../_comum/fechar-teclado.yaml
-- tapOn: "00000000000"
-- inputText: "12345678901"
-- runFlow: ../_comum/fechar-teclado.yaml
-- tapOn: "Ex: 6"
-- inputText: "6"
-- runFlow: ../_comum/fechar-teclado.yaml
-- scrollUntilVisible:
-    element: "CADASTRAR CAMINHÃO"
-    direction: DOWN
-    visibilityPercentage: 30
-- tapOn: "CADASTRAR CAMINHÃO"
-- extendedWaitUntil:
-    visible: "RDB1A23"
-    timeout: 30000
-- back
 - extendedWaitUntil:
     visible: "O que você precisa hoje?"
     timeout: 30000

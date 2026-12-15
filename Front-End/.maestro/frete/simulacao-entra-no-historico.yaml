@@ -1,21 +1,12 @@
 appId: com.anonymous.rodabem
 name: frete - simulacao fica no historico
 ---
-- runScript: ../_comum/identidade.js
-- runFlow: ../_comum/abrir.yaml
-- tapOn: "CRIAR CONTA"
-- runFlow:
-    file: ../_comum/preencher-cadastro.yaml
+- runScript:
+    file: ../_comum/conta.js
     env:
-      NOME: ${output.nome}
-      CPF: ${output.cpf}
-      TELEFONE: ${output.telefone}
-      EMAIL: ${output.email}
-      SENHA: ${output.senha}
-- scrollUntilVisible:
-    element: "CONTINUAR"
-    direction: DOWN
-- tapOn: "CONTINUAR"
+      INDICE: "55"
+- runFlow: ../_comum/abrir.yaml
+- tapOn: "ENTRAR"
 - extendedWaitUntil:
     visible: "Insira suas credenciais para acessar"
     timeout: 30000
@@ -27,7 +18,6 @@ name: frete - simulacao fica no historico
 - extendedWaitUntil:
     visible: "O que você precisa hoje?"
     timeout: 30000
-- runFlow: ../_comum/cadastrar-caminhao.yaml
 - tapOn: "CALCULADORA DE FRETE"
 - extendedWaitUntil:
     visible: "DADOS DA VIAGEM"

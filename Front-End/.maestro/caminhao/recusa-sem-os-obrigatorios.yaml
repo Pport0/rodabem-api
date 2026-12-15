@@ -1,21 +1,12 @@
 appId: com.anonymous.rodabem
 name: caminhao - recusa cadastro sem os campos obrigatorios
 ---
-- runScript: ../_comum/identidade.js
-- runFlow: ../_comum/abrir.yaml
-- tapOn: "CRIAR CONTA"
-- runFlow:
-    file: ../_comum/preencher-cadastro.yaml
+- runScript:
+    file: ../_comum/conta.js
     env:
-      NOME: ${output.nome}
-      CPF: ${output.cpf}
-      TELEFONE: ${output.telefone}
-      EMAIL: ${output.email}
-      SENHA: ${output.senha}
-- scrollUntilVisible:
-    element: "CONTINUAR"
-    direction: DOWN
-- tapOn: "CONTINUAR"
+      INDICE: "6"
+- runFlow: ../_comum/abrir.yaml
+- tapOn: "ENTRAR"
 - extendedWaitUntil:
     visible: "Insira suas credenciais para acessar"
     timeout: 30000
