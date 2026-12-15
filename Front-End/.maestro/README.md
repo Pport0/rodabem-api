@@ -7,12 +7,25 @@ export JAVA_HOME="$HOME/.homebrew/opt/openjdk@21"     # o Maestro nao roda no 25
 export ANDROID_HOME="$HOME/.homebrew/share/android-commandlinetools"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$HOME/.maestro/bin:$PATH"
 
+export DATABASE_URL="postgresql://root:root@localhost:5434/rodabem"
+export CRYPTO_SECRET="chave-de-bancada-com-32-caracteres-ou-mais"
+
+cd ../Back-End
+npx ts-node prisma/seed.ts                    # termo vigente e tabela da ANTT
+npx ts-node test/maestro/semear-contas.ts     # contas da bancada, antes de CADA execucao
+PORT=3000 npx ts-node test/carga/subir-api.ts &
+
+cd ../Front-End
 emulator -avd rodabem &                 # precisa de hw.keyboard=no
 npx expo run:android --variant release  # a bancada roda em release
 maestro test .maestro/
 ```
 
-A API precisa estar no ar em `http://10.0.2.2:3000` visto de dentro do emulador, que é como `Front-End/.env` está configurado. Cada fluxo cria a própria conta, então a ordem não importa e rodar duas vezes dá o mesmo resultado.
+A API precisa estar no ar em `http://10.0.2.2:3000` visto de dentro do emulador, que é como `Front-End/.env` está configurado.
+
+**A API da bancada é a de `test/carga/subir-api.ts`, não `npm run start`.** É o mesmo bootstrap do `main.ts` com uma única troca: o armazenamento de contagem do limitador de requisições. O limitador conta 10 por minuto por IP, e todo emulador chega pelo mesmo endereço do hospedeiro — rodando em paralelo, a suíte vira uma medição do limitador. O limitador em si continua coberto, por `Back-End/test/auth-limite.e2e-spec.ts`.
+
+**O banco da bancada é o da porta 5434, não o do `.env`.** A 5433 costuma estar tomada por outro Postgres da máquina, e o erro aparece como falha de autenticação. O `CRYPTO_SECRET` também vai por ambiente: ele está comentado no `.env` e a aplicação recusa subir sem ele.
 
 ## Pré-requisitos
 
@@ -23,6 +36,40 @@ A API precisa estar no ar em `http://10.0.2.2:3000` visto de dentro do emulador,
 **AVD com `hw.keyboard=no`.** Com teclado de hardware ligado, o virtual aparece só em alguns campos e o fechamento passa a tocar em lugar errado nos outros.
 
 **`ORS_API_KEY` válida no `.env` do back.** Os dois fluxos que simulam frete dependem dela. O plano gratuito dá 1.000 geocodificações por dia e cada simulação gasta duas.
+
+## Contas semeadas
+
+Os fluxos **não criam conta pela interface**. Entram com uma conta que `Back-End/test/maestro/semear-contas.ts` gravou direto no banco, e pedem as credenciais dela ao `_comum/conta.js`:
+
+```yaml
+- runScript:
+    file: ../_comum/conta.js
+    env:
+      INDICE: "15"
+- runFlow: ../_comum/abrir.yaml
+- tapOn: "ENTRAR"
+- extendedWaitUntil:
+    visible: "Insira suas credenciais para acessar"
+    timeout: 30000
+- runFlow:
+    file: ../_comum/entrar.yaml
+    env:
+      CREDENCIAL: ${output.telefone}
+      SENHA: ${output.senha}
+```
+
+Criar a conta pela interface custava cerca de um minuto por fluxo — seis campos, o aceite do termo, o cadastro, o login. Em 19 fluxos eram uns 20 minutos gastos antes da primeira asserção. O cadastro pela interface continua coberto pelos fluxos de `cadastro/`, que é onde ele é o assunto.
+
+**Cada fluxo usa um índice próprio, e índice não se repete.** Os fluxos escrevem nas contas: registram abastecimento, trocam senha, cadastram caminhão. Dois fluxos no mesmo índice se atrapalham, e em paralelo o estrago é silencioso.
+
+| faixa | o que a conta tem |
+|---|---|
+| 1 a 40 | conta limpa, sem caminhão |
+| 51 a 70 | conta com o caminhão `RDB1A23` já cadastrado |
+
+A derivação das credenciais a partir do índice está escrita duas vezes, em `semear-contas.ts` e em `_comum/conta.js`. **Mexer em uma obriga a mexer na outra**, e o sintoma de esquecer é o login falhando em todo fluxo de uma vez.
+
+**Semear de novo antes de cada execução.** As contas não servem duas vezes, e o script apaga e recria. Rodar a suíte de e2e do back também as apaga, porque o `clearDatabase` limpa a base inteira — depois dela, semear outra vez, inclusive o termo.
 
 ## Armadilhas
 
@@ -46,7 +93,19 @@ Duas alternativas não servem: tocar fora do campo só funciona em tela com `Scr
 
 **A comparação ignora maiúsculas.** `Abastecimentos` do menu lateral colide com o cartão `ABASTECIMENTOS` da tela inicial, que fica atrás do painel aberto: o Maestro acerta o cartão coberto e nada acontece. Por isso os fluxos navegam pelos cartões; o menu fica para `Meu Perfil` e `Sair`.
 
+**`takeScreenshot` só grava dentro da pasta da execução.** Caminho absoluto para fora dela é recusado com "it resolves outside this run's takeScreenshot output folder". Usar nome relativo; o arquivo sai em `~/.maestro/tests/<data_hora>/<nome do fluxo>/takeScreenshot/`.
+
 **Título, cabeçalho e botão com o mesmo texto são três elementos.** Em `reset-password` o texto `REDEFINIR SENHA` aparece no cabeçalho do navegador, no título da tela e no botão de enviar. O Maestro toca no primeiro que encontra, que é o cabeçalho, o passo sai COMPLETED e nada acontece — quem falha é a asserção seguinte. Resolver com seletor relativo (`below:` o último campo do formulário), não com `index:`, que muda se alguém mexer no cabeçalho.
+
+## Rodar em paralelo
+
+```bash
+maestro test --shard-split 5 .maestro/
+```
+
+Precisa de cinco emuladores no ar ao mesmo tempo, cada um com uma cópia do AVD `rodabem` — e o `hw.keyboard=no` precisa sobreviver à cópia, senão os fluxos quebram no teclado. Na medição de 15/12/2026, com cinco emuladores de 2 núcleos e 2,5 GB cada e as animações do Android desligadas, os 28 fluxos de então fecharam em **9 min 24 s**, contra 52 min 25 s em série num emulador só.
+
+O ganho não veio só do paralelismo: as contas semeadas e a API sem limitador respondem pela maior parte dele. Em série, com as contas semeadas, a suíte já cai bastante antes de qualquer sharding.
 
 ## Mapa de navegação que os fluxos assumem
 
