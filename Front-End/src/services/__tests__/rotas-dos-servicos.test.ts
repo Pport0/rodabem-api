@@ -10,7 +10,7 @@ import {
   getRelatorioLancamentos,
   updateLancamento,
 } from '../lancamentoService';
-import { createUser, deleteUser, updateUser } from '../userService';
+import { createUser, deleteUser, exportarMeusDados, updateUser } from '../userService';
 
 jest.mock('../api', () => ({
   api: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() },
@@ -125,6 +125,13 @@ describe('Usuario', () => {
 
     await expect(updateUser(4, dados)).resolves.toMatchObject({ id: 4, nome: 'Gabriel' });
     expect(api.put).toHaveBeenCalledWith('/users/4', dados);
+  });
+
+  it('deve pedir a copia dos proprios dados sem informar identificador', async () => {
+    jest.mocked(api.post).mockResolvedValue({ data: { message: 'enviado' } } as never);
+
+    await expect(exportarMeusDados()).resolves.toMatchObject({ message: 'enviado' });
+    expect(api.post).toHaveBeenCalledWith('/users/me/exportar');
   });
 
   it('deve excluir a conta pelo identificador do usuario', async () => {

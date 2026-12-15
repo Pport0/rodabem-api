@@ -1,14 +1,12 @@
 import { Injectable, UnauthorizedException, BadRequestException, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { randomUUID, randomInt } from 'crypto';
-import * as nodemailer from 'nodemailer';
-import { Transporter } from 'nodemailer';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 import { createHash } from '../common/utils/crypto.util';
+import { MailService } from '../common/mail/mail.service';
 
 const MAX_TENTATIVAS = 5;
 const EXPIRACAO_MINUTOS = 30;
@@ -16,26 +14,12 @@ const EXPIRACAO_MINUTOS = 30;
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
-  private readonly transporter: Transporter;
 
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
-    private configService: ConfigService,
-  ) {
-    this.transporter = nodemailer.createTransport({
-      host: this.configService.get<string>('SMTP_HOST'),
-      port: Number(this.configService.get<string>('SMTP_PORT') ?? 587),
-      secure: this.configService.get<string>('SMTP_SECURE') === 'true',
-      auth: {
-        user: this.configService.get<string>('SMTP_USER'),
-        pass: this.configService.get<string>('SMTP_PASS'),
-      },
-      connectionTimeout: 10_000,
-      greetingTimeout: 5_000,
-      socketTimeout: 15_000,
-    });
-  }
+    private mailService: MailService,
+  ) {}
 
   async login(data: LoginDto) {
     const { cpf, telefone, senha } = data;
@@ -199,8 +183,7 @@ export class AuthService {
   }
 
   private async enviarEmailRecuperacao(email: string, nome: string, codigo: string) {
-    await this.transporter.sendMail({
-      from: `"RodaBem" <${this.configService.get<string>('SMTP_USER')}>`,
+    await this.mailService.enviar({
       to: email,
       subject: 'Recuperação de senha — RodaBem',
       html: `

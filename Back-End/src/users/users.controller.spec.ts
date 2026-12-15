@@ -18,6 +18,10 @@ describe('UsersController', () => {
     termoPendente: jest.fn().mockResolvedValue(false),
   };
 
+  const exportacaoService = {
+    enviarPorEmail: jest.fn(),
+  };
+
   const autenticadoComo = (userId: number) => ({ user: { userId } });
 
   const guardsDe = (metodo: keyof UsersController) =>
@@ -25,7 +29,11 @@ describe('UsersController', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    controller = new UsersController(usersService as any, termosService as any);
+    controller = new UsersController(
+      usersService as any,
+      termosService as any,
+      exportacaoService as any,
+    );
   });
 
   describe('protecao das rotas', () => {
@@ -35,6 +43,7 @@ describe('UsersController', () => {
         'update',
         'remove',
         'alterarSenha',
+        'exportarMeusDados',
       ];
 
       for (const metodo of protegidas) {
@@ -54,6 +63,12 @@ describe('UsersController', () => {
       await controller.me(autenticadoComo(7));
 
       expect(usersService.findById).toHaveBeenCalledWith(7);
+    });
+
+    it('deve exportar os dados do usuario do token, nunca por identificador recebido', async () => {
+      await controller.exportarMeusDados(autenticadoComo(7));
+
+      expect(exportacaoService.enviarPorEmail).toHaveBeenCalledWith(7);
     });
 
     it('deve trocar a senha do usuario do token, ignorando qualquer identificador', async () => {

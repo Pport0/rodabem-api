@@ -19,6 +19,7 @@ jest.mock('@/services/caminhaoService', () => ({ getMeuCaminhao: jest.fn() }));
 jest.mock('@/services/userService', () => ({
   getMeuPerfil: jest.fn(),
   deleteUser: jest.fn(),
+  exportarMeusDados: jest.fn(),
   updateDiasAlertaVencimento: jest.fn(),
 }));
 jest.mock('@/services/vencimentoNotifications', () => ({

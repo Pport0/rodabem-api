@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { inflateRawSync } from 'zlib';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { ArquivoGrandeFilter } from '../src/common/filters/arquivo-grande.filter';
 import * as request from 'supertest';
@@ -148,3 +149,82 @@ export const semLimiteDeRequisicoes = {
     timeToBlockExpire: 0,
   }),
 };
+
+
+/**
+ * Abre um ZIP em memoria e devolve o conteudo de cada arquivo como texto.
+ *
+ * A leitura e pelo DIRETORIO CENTRAL, no fim do arquivo, nunca pelos cabecalhos locais: o archiver
+ * compacta em fluxo e, sem saber o tamanho final na hora de escrever o cabecalho local, marca o
+ * bit de descritor e deixa os campos de tamanho zerados ali. Quem le o cabecalho local de um ZIP
+ * assim acha todo arquivo vazio.
+ */
+export function lerZip(pacote: Buffer): Record<string, string> {
+  const FIM_DO_DIRETORIO = 0x06054b50;
+  const ENTRADA_DO_DIRETORIO = 0x02014b50;
+
+  let fim = pacote.length - 22;
+  while (fim >= 0 && pacote.readUInt32LE(fim) !== FIM_DO_DIRETORIO) fim--;
+  if (fim < 0) throw new Error('Pacote nao e um ZIP: fim do diretorio central nao encontrado.');
+
+  const quantidade = pacote.readUInt16LE(fim + 10);
+  let posicao = pacote.readUInt32LE(fim + 16);
+
+  const arquivos: Record<string, string> = {};
+
+  for (let i = 0; i < quantidade; i++) {
+    if (pacote.readUInt32LE(posicao) !== ENTRADA_DO_DIRETORIO) {
+      throw new Error(`Entrada ${i} do diretorio central com assinatura inesperada.`);
+    }
+
+    const compressao = pacote.readUInt16LE(posicao + 10);
+    const tamanhoComprimido = pacote.readUInt32LE(posicao + 20);
+    const tamanhoNome = pacote.readUInt16LE(posicao + 28);
+    const tamanhoExtra = pacote.readUInt16LE(posicao + 30);
+    const tamanhoComentario = pacote.readUInt16LE(posicao + 32);
+    const inicioLocal = pacote.readUInt32LE(posicao + 42);
+    const nome = pacote.toString('utf8', posicao + 46, posicao + 46 + tamanhoNome);
+
+    const nomeLocal = pacote.readUInt16LE(inicioLocal + 26);
+    const extraLocal = pacote.readUInt16LE(inicioLocal + 28);
+    const inicioDados = inicioLocal + 30 + nomeLocal + extraLocal;
+    const dados = pacote.subarray(inicioDados, inicioDados + tamanhoComprimido);
+
+    arquivos[nome] = (compressao === 8 ? inflateRawSync(dados) : dados).toString('utf8');
+    posicao += 46 + tamanhoNome + tamanhoExtra + tamanhoComentario;
+  }
+
+  return arquivos;
+}
+
+/** Quebra um CSV com separador ponto e virgula em linhas de celulas, descartando o BOM. */
+export function lerCsv(conteudo: string): string[][] {
+  const texto = conteudo.replace(/^\uFEFF/, '').replace(/\r\n?$/, '');
+  if (texto === '') return [];
+
+  const linhas: string[][] = [];
+  let celulas: string[] = [];
+  let atual = '';
+  let dentroDeAspas = false;
+
+  for (let i = 0; i < texto.length; i++) {
+    const caractere = texto[i];
+
+    if (dentroDeAspas) {
+      if (caractere === '"' && texto[i + 1] === '"') { atual += '"'; i++; }
+      else if (caractere === '"') dentroDeAspas = false;
+      else atual += caractere;
+      continue;
+    }
+
+    if (caractere === '"') dentroDeAspas = true;
+    else if (caractere === ';') { celulas.push(atual); atual = ''; }
+    else if (caractere === '\r' && texto[i + 1] === '\n') {
+      celulas.push(atual); linhas.push(celulas); celulas = []; atual = ''; i++;
+    } else atual += caractere;
+  }
+
+  celulas.push(atual);
+  linhas.push(celulas);
+  return linhas;
+}

@@ -5,7 +5,7 @@ import { Caminhao } from "@/@types/caminhao";
 import { useAuth } from "@/contexts/authContext";
 import { useUser } from "@/hooks/useUser";
 import { getMeuCaminhao } from "@/services/caminhaoService";
-import { getMeuPerfil, deleteUser } from "@/services/userService";
+import { getMeuPerfil, deleteUser, exportarMeusDados } from "@/services/userService";
 import { updateDiasAlertaVencimento } from "@/services/userService";
 import { getNotificationPermission, getNotificationPreference, requestNotificationPermission, setNotificationPreference, syncExpiryNotifications } from "@/services/vencimentoNotifications";
 import { getInitials } from "@/shared/ui/base/avatar/initials";
@@ -119,6 +119,28 @@ export default function Perfil() {
     } catch {
       Toast.show("Não foi possível atualizar as notificações.", { type: "error", backgroundColor: "#E53E3E" });
     }
+  };
+
+  const exportarDadosMutation = useMutation({
+    mutationFn: () => exportarMeusDados(),
+    onSuccess: (resultado) => {
+      Toast.show(resultado.message, { type: "success", backgroundColor: "#10B981" });
+    },
+    onError: (error: unknown) => {
+      Toast.show(getErrorMessage(error), { type: "error", backgroundColor: "#E53E3E" });
+    },
+  });
+
+  const handleExportarDados = () => {
+    const destino = perfil?.email ?? user?.email;
+    Alert.alert(
+      "Receber meus dados",
+      `Enviamos uma cópia dos seus dados para ${destino ?? "o e-mail do seu cadastro"}, em planilhas que abrem no Excel e no Google Sheets. Vão no pacote seu cadastro, o caminhão, os documentos, os abastecimentos, as simulações de frete, os lançamentos e os termos que você aceitou.`,
+      [
+        { text: "Cancelar", style: "cancel" },
+        { text: "Enviar", onPress: () => exportarDadosMutation.mutate() },
+      ]
+    );
   };
 
   // ── Mutation: excluir conta ──────────────────────────
@@ -344,6 +366,31 @@ export default function Perfil() {
           <ScaledText style={[styles.outlineButtonText, { color: primaryColor }]}>TERMOS DE USO</ScaledText>
         </TouchableOpacity>
 
+        <View>
+          <TouchableOpacity
+            style={[
+              styles.outlineButton,
+              { borderColor: primaryColor },
+              exportarDadosMutation.isPending && styles.buttonDisabled,
+            ]}
+            onPress={handleExportarDados}
+            disabled={exportarDadosMutation.isPending}
+            activeOpacity={0.85}
+          >
+            {exportarDadosMutation.isPending ? (
+              <ActivityIndicator color={primaryColor} />
+            ) : (
+              <ScaledText style={[styles.outlineButtonText, { color: primaryColor }]}>
+                RECEBER MEUS DADOS
+              </ScaledText>
+            )}
+          </TouchableOpacity>
+          <ScaledText style={styles.exportHint}>
+            Enviamos por e-mail uma cópia dos seus dados em planilhas, para você guardar ou levar
+            a outro serviço.
+          </ScaledText>
+        </View>
+
         {/* ── Zona de perigo ── */}
         <View style={styles.dangerSection}>
           <View style={styles.dangerHeader}>
@@ -526,6 +573,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     fontSize: 14,
     letterSpacing: 0.5,
+  },
+  exportHint: {
+    color: "#777",
+    fontSize: 11.5,
+    lineHeight: 16,
+    marginTop: 8,
+    paddingHorizontal: 4,
   },
   // ── Zona de perigo ──────────────────────────────────
   dangerSection: {

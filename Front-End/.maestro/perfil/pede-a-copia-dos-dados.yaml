@@ -1,0 +1,38 @@
+appId: com.anonymous.rodabem
+name: perfil - pedido da copia dos dados avisa para onde vai antes de enviar
+---
+- runScript:
+    file: ../_comum/conta.js
+    env:
+      INDICE: "15"
+- runFlow: ../_comum/abrir.yaml
+- tapOn: "ENTRAR"
+- extendedWaitUntil:
+    visible: "Insira suas credenciais para acessar"
+    timeout: 30000
+- runFlow:
+    file: ../_comum/entrar.yaml
+    env:
+      CREDENCIAL: ${output.telefone}
+      SENHA: ${output.senha}
+- extendedWaitUntil:
+    visible: "O que você precisa hoje?"
+    timeout: 30000
+- runFlow: ../_comum/abrir-menu.yaml
+- tapOn: "Meu Perfil"
+- extendedWaitUntil:
+    visible: "MEUS DADOS"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "RECEBER MEUS DADOS"
+    direction: DOWN
+    visibilityPercentage: 30
+- tapOn: "RECEBER MEUS DADOS"
+- extendedWaitUntil:
+    visible: "Enviar"
+    timeout: 10000
+- assertVisible:
+    text: ".*${output.email}.*"
+- tapOn: "Cancelar"
+- assertNotVisible: "Enviar"
+- assertVisible: "RECEBER MEUS DADOS"

@@ -13,7 +13,11 @@ import { getMeuPerfil } from '@/services/userService';
 jest.mock('@/hooks/useUser', () => ({ useUser: jest.fn() }));
 jest.mock('@/contexts/authContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/services/caminhaoService', () => ({ getMeuCaminhao: jest.fn() }));
-jest.mock('@/services/userService', () => ({ getMeuPerfil: jest.fn(), deleteUser: jest.fn() }));
+jest.mock('@/services/userService', () => ({
+  getMeuPerfil: jest.fn(),
+  deleteUser: jest.fn(),
+  exportarMeusDados: jest.fn(),
+}));
 jest.mock('@/shared/ui/molecules/Toast', () => ({ Toast: { show: jest.fn() } }));
 jest.mock('@/utils/queryClient', () => ({ queryClient: { clear: jest.fn() } }));
 

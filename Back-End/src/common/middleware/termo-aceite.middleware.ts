@@ -14,6 +14,8 @@ const ROTAS_LIBERADAS = [
   { method: 'GET',    path: '/users/me' },
   { method: 'POST',   path: '/auth/logout' },
   { method: 'DELETE', path: '/users/' },
+  // Sair e levar os proprios dados sao direitos do titular; termo pendente nao os suspende.
+  { method: 'POST',   path: '/users/me/exportar' },
 ];
 
 function isRotaLiberada(method: string, url: string): boolean {

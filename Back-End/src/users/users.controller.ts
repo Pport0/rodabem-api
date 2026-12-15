@@ -12,7 +12,9 @@ import {
   ForbiddenException,
   Patch,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { UsersService } from './users.service';
+import { ExportacaoService } from './exportacao.service';
 import { AlterarSenhaDto } from './dto/alterar-senha.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -24,6 +26,7 @@ export class UsersController {
   constructor(
     private usersService: UsersService,
     private termosService: TermosService,
+    private exportacaoService: ExportacaoService,
   ) {}
 
   @Post()
@@ -69,6 +72,14 @@ export class UsersController {
       throw new ForbiddenException('Você não tem permissão para excluir este usuário.');
     }
     return this.usersService.remove(id);
+  }
+
+  // Tres por hora: cada pedido le a base inteira do titular e dispara um e-mail com anexo.
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 3, ttl: 3600000 } })
+  @Post('me/exportar')
+  exportarMeusDados(@Req() req) {
+    return this.exportacaoService.enviarPorEmail(req.user.userId);
   }
 
   @UseGuards(JwtAuthGuard)

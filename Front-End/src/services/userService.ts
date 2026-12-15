@@ -37,6 +37,11 @@ export async function alterarSenha(senhaAtual: string, novaSenha: string): Promi
   await api.patch("/users/me/senha", { senhaAtual, novaSenha });
 }
 
+export async function exportarMeusDados(): Promise<{ message: string }> {
+  const response = await api.post<{ message: string }>("/users/me/exportar");
+  return response.data;
+}
+
 export async function deleteUser(id: number): Promise<{ message: string }> {
   const response = await api.delete<{ message: string }>(`/users/${id}`);
   return response.data;

@@ -7,12 +7,16 @@ import { Alert } from 'react-native';
 import Perfil from '../perfil';
 import { Toast } from '@/shared/ui/molecules/Toast';
 import { getMeuCaminhao } from '@/services/caminhaoService';
-import { deleteUser, getMeuPerfil } from '@/services/userService';
+import { deleteUser, exportarMeusDados, getMeuPerfil } from '@/services/userService';
 import { useUser } from '@/hooks/useUser';
 import { useAuth } from '@/contexts/authContext';
 
 jest.mock('@/services/caminhaoService', () => ({ getMeuCaminhao: jest.fn() }));
-jest.mock('@/services/userService', () => ({ getMeuPerfil: jest.fn(), deleteUser: jest.fn() }));
+jest.mock('@/services/userService', () => ({
+  getMeuPerfil: jest.fn(),
+  deleteUser: jest.fn(),
+  exportarMeusDados: jest.fn(),
+}));
 jest.mock('@/hooks/useUser', () => ({ useUser: jest.fn() }));
 // a tela usa useAuth() para o logout; o provedor real arrastaria Toast, SecureStore e router.
 jest.mock('@/contexts/authContext', () => ({ useAuth: jest.fn() }));
@@ -325,5 +329,108 @@ describe('Tela de perfil - exclusao da conta', () => {
 
     responder({ message: 'ok' });
     await waitFor(() => expect(deleteUser).toHaveBeenCalledTimes(1));
+  });
+});
+
+
+describe('Tela de perfil - copia dos proprios dados', () => {
+  /** Toca em receber os dados e devolve os botoes do alerta de confirmacao. */
+  const pedirCopia = async () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+    await fireEvent.press(screen.getByText('RECEBER MEUS DADOS'));
+
+    const chamada = alerta.mock.calls[0];
+    alerta.mockRestore();
+    return {
+      mensagem: String(chamada[1]),
+      botoes: chamada[2] as { text: string; onPress?: () => void }[],
+    };
+  };
+
+  it('deve dizer para onde vai a copia antes de enviar', async () => {
+    // O envio e por e-mail: quem confirma precisa saber qual endereco vai receber o arquivo com
+    // o proprio CPF, antes de confirmar.
+    await montarTela();
+    await waitFor(() => expect(screen.getAllByText('Gabriel Silva').length).toBeGreaterThan(0));
+
+    const { mensagem, botoes } = await pedirCopia();
+
+    expect(mensagem).toContain('gabriel@example.com');
+    expect(botoes.map((b) => b.text)).toEqual(['Cancelar', 'Enviar']);
+    expect(exportarMeusDados).not.toHaveBeenCalled();
+  });
+
+  it('nao deve enviar a copia quando o usuario desiste', async () => {
+    await montarTela();
+    await waitFor(() => expect(screen.getAllByText('Gabriel Silva').length).toBeGreaterThan(0));
+
+    const { botoes } = await pedirCopia();
+    botoes[0].onPress?.();
+
+    expect(exportarMeusDados).not.toHaveBeenCalled();
+  });
+
+  it('deve confirmar o envio repetindo o endereco que recebeu a copia', async () => {
+    jest
+      .mocked(exportarMeusDados)
+      .mockResolvedValue({ message: 'Enviamos a cópia dos seus dados para gabriel@example.com.' });
+
+    await montarTela();
+    await waitFor(() => expect(screen.getAllByText('Gabriel Silva').length).toBeGreaterThan(0));
+
+    const { botoes } = await pedirCopia();
+    botoes[1].onPress?.();
+
+    await waitFor(() => expect(exportarMeusDados).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(Toast.show).toHaveBeenCalledWith(
+        'Enviamos a cópia dos seus dados para gabriel@example.com.',
+        expect.objectContaining({ type: 'success' }),
+      ),
+    );
+  });
+
+  it('deve explicar a falha quando o envio nao acontece', async () => {
+    // O servidor de e-mail cai, e o pedido volta 503. Sem a mensagem o botao parece inerte e o
+    // titular fica sem saber se os dados foram enviados.
+    jest.mocked(exportarMeusDados).mockRejectedValue({
+      response: { data: { message: 'Não foi possível enviar o e-mail com seus dados agora.' } },
+    } as never);
+
+    await montarTela();
+    await waitFor(() => expect(screen.getAllByText('Gabriel Silva').length).toBeGreaterThan(0));
+
+    const { botoes } = await pedirCopia();
+    botoes[1].onPress?.();
+
+    await waitFor(() =>
+      expect(Toast.show).toHaveBeenCalledWith(
+        'Não foi possível enviar o e-mail com seus dados agora.',
+        expect.objectContaining({ type: 'error' }),
+      ),
+    );
+  });
+
+  it('deve impedir o segundo toque enquanto a copia esta sendo enviada', async () => {
+    // Cada pedido le a base inteira do titular e dispara um e-mail; o back so aceita tres por
+    // hora. Dois toques gastariam duas das tres.
+    // A promessa e liberada no fim de proposito: mutacao pendente no teardown segura o processo
+    // do Jest e a suite termina sem sair.
+    let responder: (valor: unknown) => void = () => {};
+    jest
+      .mocked(exportarMeusDados)
+      .mockReturnValue(new Promise((resolve) => (responder = resolve)) as never);
+
+    await montarTela();
+    await waitFor(() => expect(screen.getAllByText('Gabriel Silva').length).toBeGreaterThan(0));
+
+    const { botoes } = await pedirCopia();
+    botoes[1].onPress?.();
+
+    await waitFor(() => expect(screen.queryByText('RECEBER MEUS DADOS')).toBeNull());
+
+    responder({ message: 'ok' });
+    await waitFor(() => expect(exportarMeusDados).toHaveBeenCalledTimes(1));
   });
 });
