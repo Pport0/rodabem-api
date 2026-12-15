@@ -51,6 +51,36 @@ describe('Meus documentos', () => {
     expect(screen.getByText('CNH')).toBeTruthy();
   });
 
+  it('deve levar o documento vencido para a renovacao, com as datas pedidas de novo', async () => {
+    // O cartao do documento vencido oferece REGISTRAR RENOVACAO. Ate 15/12/2026 o botao existia
+    // sem acao nenhuma: aparecia na hora certa e nao fazia nada ao ser tocado.
+    await montar([documento({ id: 4, nome: 'CNH', status: 'EXPIRADO' })]);
+
+    await waitFor(() => expect(screen.getByText('REGISTRAR RENOVAÇÃO')).toBeTruthy());
+    await fireEvent.press(screen.getByText('REGISTRAR RENOVAÇÃO'));
+
+    expect(router.push).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pathname: '/documentos/editar',
+        params: expect.objectContaining({ id: '4', nome: 'CNH', renovar: '1' }),
+      }),
+    );
+  });
+
+  it('deve levar a edicao comum sem pedir renovacao', async () => {
+    await montar([documento({ id: 4, nome: 'CNH', status: 'EXPIRADO' })]);
+
+    await waitFor(() => expect(screen.getByLabelText('Editar documento')).toBeTruthy());
+    await fireEvent.press(screen.getByLabelText('Editar documento'));
+
+    expect(router.push).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pathname: '/documentos/editar',
+        params: expect.not.objectContaining({ renovar: '1' }),
+      }),
+    );
+  });
+
   it('deve orientar quem ainda nao cadastrou nenhum documento', async () => {
     await montar([]);
 

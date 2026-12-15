@@ -34,6 +34,22 @@ jest.mock('@/utils/queryClient', () => ({
   queryClient: { invalidateQueries: jest.fn() },
 }));
 
+// A data que o seletor devolve no proximo toque. Precisa do prefixo `mock` pelo mesmo motivo do
+// toast acima: a fabrica de `jest.mock` e icada para o topo do arquivo.
+let mockDataEscolhida = new Date('2027-05-20T12:00:00.000Z');
+
+jest.mock('@react-native-community/datetimepicker', () => {
+  const { Text, TouchableOpacity } = require('react-native');
+  return {
+    __esModule: true,
+    default: ({ onChange }: { onChange: (evento: unknown, data?: Date) => void }) => (
+      <TouchableOpacity testID="escolher-data" onPress={() => onChange({}, mockDataEscolhida)}>
+        <Text>seletor de data</Text>
+      </TouchableOpacity>
+    ),
+  };
+});
+
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn(), back: jest.fn() },
   useLocalSearchParams: jest.fn(),
@@ -67,6 +83,22 @@ const montarTela = async (params: Record<string, unknown> = parametros) => {
 };
 
 const salvar = async () => fireEvent.press(screen.getByText('SALVAR ALTERAÇÕES'));
+
+const renovar = async () => fireEvent.press(screen.getByText('REGISTRAR RENOVAÇÃO'));
+
+/**
+ * Escolhe uma data num dos campos em branco.
+ *
+ * O rotulo do campo fica fora do toque, entao a ancora e o proprio texto do campo vazio, e a
+ * posicao importa: 0 e emissao, 1 e vencimento. No iOS o seletor continua montado depois da
+ * escolha, por isso o toque vai sempre no ultimo que abriu.
+ */
+const escolherData = async (posicao: number, data: Date) => {
+  mockDataEscolhida = data;
+  await fireEvent.press(screen.getAllByText('DD/MM/AAAA')[posicao]);
+  const seletores = screen.getAllByTestId('escolher-data');
+  await fireEvent.press(seletores[seletores.length - 1]);
+};
 
 beforeEach(() => {
   mockMostrarToast.mockClear();
@@ -237,5 +269,66 @@ describe('Edicao de documento - envio', () => {
       expect(mockMostrarToast).toHaveBeenCalledWith(esperado, expect.anything()),
     );
     expect(router.back).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('Renovacao do documento', () => {
+  const parametrosDeRenovacao = { ...parametros, renovar: '1' };
+
+  it('deve chegar pedindo as datas novas, e nao repetindo as que venceram', async () => {
+    // Repetir o vencimento vencido convida o motorista a salvar sem perceber, e o documento
+    // continua expirado. O resto do cadastro fica, porque a renovacao nao muda nome nem numero.
+    await montarTela(parametrosDeRenovacao);
+
+    expect(screen.getByText('RENOVAR DOCUMENTO')).toBeTruthy();
+    expect(screen.getByDisplayValue('CRLV 2026')).toBeTruthy();
+    expect(screen.getByDisplayValue('ABC-123')).toBeTruthy();
+    expect(screen.getAllByText('DD/MM/AAAA')).toHaveLength(2);
+  });
+
+  it('nao deve registrar a renovacao sem as datas novas', async () => {
+    await montarTela(parametrosDeRenovacao);
+
+    await renovar();
+
+    await waitFor(() =>
+      expect(screen.getByText('Data de emissão obrigatória')).toBeTruthy(),
+    );
+    expect(screen.getByText('Data de vencimento obrigatória')).toBeTruthy();
+    expect(updateDocumento).not.toHaveBeenCalled();
+  });
+
+  it('deve gravar as datas novas no mesmo documento, sem criar outro', async () => {
+    await montarTela(parametrosDeRenovacao);
+
+    await escolherData(0, new Date('2027-05-20T12:00:00.000Z'));
+    await escolherData(0, new Date('2032-05-20T12:00:00.000Z'));
+    await renovar();
+
+    await waitFor(() => expect(updateDocumento).toHaveBeenCalled());
+    expect(updateDocumento).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({
+        nome: 'CRLV 2026',
+        numero: 'ABC-123',
+        dataEmissao: '2027-05-20T12:00:00.000Z',
+        dataVencimento: '2032-05-20T12:00:00.000Z',
+      }),
+    );
+  });
+
+  it('deve confirmar a renovacao e voltar para a lista', async () => {
+    await montarTela(parametrosDeRenovacao);
+
+    await escolherData(0, new Date('2027-05-20T12:00:00.000Z'));
+    await escolherData(0, new Date('2032-05-20T12:00:00.000Z'));
+    await renovar();
+
+    await waitFor(() => expect(router.back).toHaveBeenCalled());
+    expect(mockMostrarToast).toHaveBeenCalledWith(
+      'Renovação registrada!',
+      expect.anything(),
+    );
   });
 });

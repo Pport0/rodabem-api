@@ -61,7 +61,12 @@ export default function EditarDocumento() {
     dataEmissao?: string;
     dataVencimento?: string;
     observacao?: string;
+    renovar?: string;
   }>();
+
+  // Renovar e a mesma edicao, com uma diferenca de intencao: as datas antigas venceram, entao a
+  // tela chega pedindo as novas em vez de repetir as que nao valem mais.
+  const renovando = parseRouteString(params.renovar) === '1';
 
   const documentoId = useMemo(() => {
     const parsedId = Number(parseRouteString(params.id));
@@ -71,10 +76,10 @@ export default function EditarDocumento() {
   const [nome, setNome] = useState(() => parseRouteString(params.nome));
   const [numero, setNumero] = useState(() => parseRouteString(params.numero));
   const [dataEmissao, setDataEmissao] = useState<Date | null>(() =>
-    parseRouteDate(params.dataEmissao)
+    renovando ? null : parseRouteDate(params.dataEmissao)
   );
   const [dataVencimento, setDataVencimento] = useState<Date | null>(() =>
-    parseRouteDate(params.dataVencimento)
+    renovando ? null : parseRouteDate(params.dataVencimento)
   );
   const [observacao, setObservacao] = useState(() =>
     parseRouteString(params.observacao)
@@ -92,7 +97,7 @@ export default function EditarDocumento() {
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ['documentos'] });
       await syncExpiryNotifications();
-      show('Documento atualizado com sucesso!', {
+      show(renovando ? 'Renovação registrada!' : 'Documento atualizado com sucesso!', {
         type: 'success',
         backgroundColor: '#10B981',
       });
@@ -138,9 +143,13 @@ export default function EditarDocumento() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.titleContainer}>
-          <ScaledText style={styles.title}>EDITAR DOCUMENTO</ScaledText>
+          <ScaledText style={styles.title}>
+            {renovando ? 'RENOVAR DOCUMENTO' : 'EDITAR DOCUMENTO'}
+          </ScaledText>
           <ScaledText style={styles.subtitle}>
-            Atualize os dados e o vencimento do documento
+            {renovando
+              ? 'Informe a emissão e o vencimento do documento renovado'
+              : 'Atualize os dados e o vencimento do documento'}
           </ScaledText>
         </View>
 
@@ -214,7 +223,9 @@ export default function EditarDocumento() {
           {isPending ? (
             <ActivityIndicator color="#fff" />
           ) : (
-            <ScaledText style={styles.submitButtonText}>SALVAR ALTERAÇÕES</ScaledText>
+            <ScaledText style={styles.submitButtonText}>
+              {renovando ? 'REGISTRAR RENOVAÇÃO' : 'SALVAR ALTERAÇÕES'}
+            </ScaledText>
           )}
         </TouchableOpacity>
       </ScrollView>

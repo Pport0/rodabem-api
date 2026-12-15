@@ -131,7 +131,21 @@ function RootLayoutNav() {
                 <Stack.Screen name="editarPerfil" options={{ headerShown: true, header: () => <Header title="Editar Perfil" /> }} />
                 <Stack.Screen name="caminhoes/novo" options={{ headerShown: true, header: () => <Header title="Novo Caminhão" /> }} />
                 <Stack.Screen name="documentos/novo" options={{ headerShown: true, header: () => <Header title="Novo Documento" /> }} />
-                <Stack.Screen name="documentos/editar" options={{ headerShown: true, header: () => <Header title="Editar Documento" /> }} />
+                <Stack.Screen
+                  name="documentos/editar"
+                  options={({ route }) => ({
+                    headerShown: true,
+                    header: () => (
+                      <Header
+                        title={
+                          (route.params as { renovar?: string } | undefined)?.renovar === '1'
+                            ? 'Renovar Documento'
+                            : 'Editar Documento'
+                        }
+                      />
+                    ),
+                  })}
+                />
                 <Stack.Screen name="caminhoes/editar" options={{ headerShown: true, header: () => <Header title="Editar Caminhão" /> }} />
                 <Stack.Screen name="documentos/arquivo/[id]" options={{ headerShown: true, header: () => <Header title="Arquivo do documento" /> }} />
                 <Stack.Screen name="abastecimentos/index" options={{ headerShown: true, header: () => <Header title="Abastecimentos" /> }} />

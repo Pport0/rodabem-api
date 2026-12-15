@@ -221,6 +221,31 @@ describe('Documentos (e2e)', () => {
       expect(lista.body[0].numero).toBe('999');
     });
 
+    it('deve devolver o documento ao estado valido depois da renovacao', async () => {
+      // Renovar e trocar a emissao e o vencimento pelos do documento novo. Se o status nao
+      // acompanhar, o motorista renova, volta para a lista e continua vendo EXPIRADO em
+      // vermelho — e o aviso de vencimento continua sendo disparado.
+      const dono = await registerAndLogin(app, '200019');
+      const criado = await criar(
+        dono.token,
+        documentoValido({ nome: 'CNH', dataVencimento: emDias(-10) }),
+      );
+
+      expect((await listar(dono.token)).body[0].status).toBe('EXPIRADO');
+
+      const resposta = await request(app.getHttpServer())
+        .put(`/documentos/${criado.body.documento.id}`)
+        .set('Authorization', `Bearer ${dono.token}`)
+        .send({ dataEmissao: emDias(-1), dataVencimento: emDias(365) });
+
+      expect(resposta.status).toBe(200);
+
+      const lista = await listar(dono.token);
+      expect(lista.body).toHaveLength(1);
+      expect(lista.body[0].status).toBe('VALIDO');
+      expect(lista.body[0].diasRestantes).toBe(365);
+    });
+
     it('deve impedir editar documento de outro usuario', async () => {
       const dono = await registerAndLogin(app, '200012');
       const intruso = await registerAndLogin(app, '200013');

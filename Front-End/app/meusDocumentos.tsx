@@ -47,6 +47,26 @@ export default function MeusDocumentos() {
     [{ text: "Cancelar", style: "cancel" }, { text: "Excluir", style: "destructive", onPress: () => item.id && deleteMutation.mutate(item.id) }],
   );
 
+  const dadosNaRota = (item: Documento) => ({
+    id: String(item.id),
+    nome: item.nome,
+    numero: item.numero,
+    dataEmissao: item.dataEmissao,
+    dataVencimento: item.dataVencimento,
+    observacao: item.observacao ?? "",
+  });
+
+  const abrirEdicao = (item: Documento) =>
+    router.push({ pathname: "/documentos/editar", params: dadosNaRota(item) } as any);
+
+  // Renovar e editar as mesmas datas; o que muda e a tela chegar pedindo as novas em vez de
+  // repetir as vencidas.
+  const abrirRenovacao = (item: Documento) =>
+    router.push({
+      pathname: "/documentos/editar",
+      params: { ...dadosNaRota(item), renovar: "1" },
+    } as any);
+
   const doMotorista = (documentos ?? []).filter((d: any) => d.vinculo !== "CAMINHAO");
   const doVeiculo = (documentos ?? []).filter((d: any) => d.vinculo === "CAMINHAO");
   const secoes = [
@@ -71,7 +91,15 @@ export default function MeusDocumentos() {
         <SectionList
           sections={secoes}
           keyExtractor={(item) => String(item.id)}
-          renderItem={({ item }) => <DocumentoCard documento={item} onEdit={() => router.push({ pathname: "/documentos/editar", params: { id: String(item.id), nome: item.nome, numero: item.numero, dataEmissao: item.dataEmissao, dataVencimento: item.dataVencimento, observacao: item.observacao ?? "" } } as any)} onDelete={() => confirmDelete(item)} onViewFile={() => item.id && router.push({ pathname: "/documentos/arquivo/[id]", params: { id: String(item.id) } } as any)} />}
+          renderItem={({ item }) => (
+            <DocumentoCard
+              documento={item}
+              onEdit={() => abrirEdicao(item)}
+              onRenew={() => abrirRenovacao(item)}
+              onDelete={() => confirmDelete(item)}
+              onViewFile={() => item.id && router.push({ pathname: "/documentos/arquivo/[id]", params: { id: String(item.id) } } as any)}
+            />
+          )}
           renderSectionHeader={({ section }) => (
             <ScaledText style={styles.sectionTitle}>{section.title}</ScaledText>
           )}

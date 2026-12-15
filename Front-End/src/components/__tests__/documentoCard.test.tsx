@@ -22,8 +22,13 @@ const emDias = (dias: number) => {
   return data.toISOString();
 };
 
-const montar = async (documento: Record<string, unknown> = {}) =>
-  render(<DocumentoCard documento={{ ...documentoBase, ...documento } as never} />);
+const montar = async (
+  documento: Record<string, unknown> = {},
+  acoes: Record<string, unknown> = {},
+) =>
+  render(
+    <DocumentoCard documento={{ ...documentoBase, ...documento } as never} {...(acoes as any)} />,
+  );
 
 describe('Cartao de documento - status vindo do back', () => {
   it.each([
@@ -109,17 +114,37 @@ describe('Cartao de documento - o que o motorista le', () => {
   });
 
   it('deve oferecer o registro de renovacao apenas quando ha o que renovar', async () => {
-    await montar({ status: 'VALIDO' });
+    await montar({ status: 'VALIDO' }, { onRenew: jest.fn() });
     expect(screen.queryByText('REGISTRAR RENOVAÇÃO')).toBeNull();
 
-    await montar({ status: 'VENCENDO' });
+    await montar({ status: 'VENCENDO' }, { onRenew: jest.fn() });
     expect(screen.getAllByText('REGISTRAR RENOVAÇÃO').length).toBeGreaterThan(0);
   });
 
   it('deve oferecer o registro de renovacao quando o documento expirou', async () => {
-    await montar({ status: 'EXPIRADO' });
+    await montar({ status: 'EXPIRADO' }, { onRenew: jest.fn() });
 
     expect(screen.getByText('REGISTRAR RENOVAÇÃO')).toBeTruthy();
+  });
+
+  it.each([['VENCENDO'], ['EXPIRADO']])(
+    'deve levar ao registro da renovacao ao tocar, com o documento %s',
+    async (status) => {
+      const renovar = jest.fn();
+
+      await montar({ status }, { onRenew: renovar });
+      await fireEvent.press(screen.getByLabelText('Registrar renovação de CRLV 2026'));
+
+      expect(renovar).toHaveBeenCalled();
+    },
+  );
+
+  it('nao deve exibir o botao de renovacao quando a tela nao oferece a acao', async () => {
+    // Botao visivel que nao faz nada e pior que botao ausente: o motorista toca, nada acontece,
+    // e ele conclui que o aplicativo travou. Foi o estado em que o cartao ficou ate 15/12/2026.
+    await montar({ status: 'EXPIRADO' });
+
+    expect(screen.queryByText('REGISTRAR RENOVAÇÃO')).toBeNull();
   });
 });
 

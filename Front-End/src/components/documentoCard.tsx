@@ -41,7 +41,7 @@ function getStatusConfig(primaryColor: string): Record<
   };
 }
 
-export function DocumentoCard({ documento, onEdit, onDelete, onViewFile }: { documento: Documento; onEdit?: () => void; onDelete?: () => void; onViewFile?: () => void }) {
+export function DocumentoCard({ documento, onEdit, onDelete, onViewFile, onRenew }: { documento: Documento; onEdit?: () => void; onDelete?: () => void; onViewFile?: () => void; onRenew?: () => void }) {
   const colorScheme = useColorScheme();
   const primaryColor = colors[colorScheme ?? 'light'].primary;
 
@@ -87,8 +87,11 @@ export function DocumentoCard({ documento, onEdit, onDelete, onViewFile }: { doc
         </View>
       </View>
 
-      {(isExpiring || isExpired) && (
+      {(isExpiring || isExpired) && onRenew && (
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`Registrar renovação de ${documento.nome}`}
+          onPress={onRenew}
           style={[styles.renewBtn, isExpiring && { borderColor: primaryColor }]}
           activeOpacity={0.7}
         >
