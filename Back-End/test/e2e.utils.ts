@@ -2,6 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { inflateRawSync } from 'zlib';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { ArquivoGrandeFilter } from '../src/common/filters/arquivo-grande.filter';
+import { servirArquivosEstaticos } from '../src/common/arquivos-estaticos';
 import * as request from 'supertest';
 
 /**
@@ -21,6 +22,7 @@ export function configurarComoProducao(app: INestApplication) {
     }),
   );
   app.useGlobalFilters(new ArquivoGrandeFilter());
+  servirArquivosEstaticos(app);
   return app;
 }
 
@@ -61,6 +63,7 @@ export async function clearDatabase(
   await prisma.aceiteTermo.deleteMany();
   await prisma.user.deleteMany();
   await prisma.termoUso.deleteMany();
+  await prisma.anuncio.deleteMany();
   await prisma.tabelaAntt.deleteMany();
   await prisma.versaoAntt.deleteMany();
 

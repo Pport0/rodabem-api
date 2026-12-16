@@ -213,6 +213,7 @@ describe('Exportacao dos dados do titular (e2e)', () => {
       dono.user.telefone,
       expect.stringMatching(/^\d{2}\/\d{2}\/\d{4}/),
       '30',
+      'Gratuito',
     ]);
 
     expect(planilha(arquivos, 'caminhao.csv').linhas[0].slice(0, 3)).toEqual([
@@ -321,6 +322,7 @@ describe('Exportacao dos dados do titular (e2e)', () => {
       'Telefone',
       'Cadastrado em',
       'Antecedência dos alertas (dias)',
+      'Plano',
     ]);
   });
 

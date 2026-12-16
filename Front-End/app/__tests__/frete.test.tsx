@@ -4,8 +4,13 @@ import React, { ReactNode } from 'react';
 
 import FreteScreen from '../frete';
 import { getHistoricoFrete, simularFrete } from '@/services/freteService';
+import { listarAnuncios } from '@/services/anuncioService';
 import { Toast } from '@/shared/ui/molecules/Toast';
 
+jest.mock('@/services/anuncioService', () => ({
+  listarAnuncios: jest.fn(async () => []),
+  enderecoDaArte: (caminho: string) => `http://api.de.bancada${caminho}`,
+}));
 jest.mock('@/services/freteService', () => ({
   getHistoricoFrete: jest.fn(),
   simularFrete: jest.fn(),
@@ -345,5 +350,56 @@ describe('Tela de frete - historico', () => {
     await waitFor(() =>
       expect(screen.getByText('Nenhuma simulação registrada')).toBeTruthy(),
     );
+  });
+});
+
+// Secao 9.1: area abaixo do resultado da simulacao.
+describe('Tela de frete - espaco de publicidade', () => {
+  const anuncioDoFrete = [
+    {
+      id: 3,
+      anunciante: 'Seguradora Exemplo',
+      imagemUrl: '/static/anuncios/seguradora-exemplo.png',
+      textoAlternativo: 'Seguradora Exemplo: cotacao de seguro de carga antes de fechar o frete.',
+      destinoUrl: null,
+    },
+  ];
+
+  it('nao deve exibir publicidade antes de existir resultado', async () => {
+    jest.mocked(listarAnuncios).mockResolvedValue(anuncioDoFrete);
+
+    await montarTela();
+
+    await waitFor(() => expect(screen.getByText('SIMULAR FRETE')).toBeTruthy());
+
+    expect(screen.queryByText('PATROCINADO')).toBeNull();
+    expect(screen.queryByLabelText(/Seguradora Exemplo/)).toBeNull();
+  });
+
+  it('deve exibir o banner abaixo do resultado da simulacao', async () => {
+    jest.mocked(listarAnuncios).mockResolvedValue(anuncioDoFrete);
+    jest.mocked(simularFrete).mockResolvedValue(simulacao as never);
+
+    await montarTela();
+    await preencherObrigatorios();
+    await simular();
+
+    await waitFor(() => expect(screen.getByText('PATROCINADO')).toBeTruthy());
+
+    expect(listarAnuncios).toHaveBeenCalledWith('FRETE_RESULTADO');
+    expect(screen.getByLabelText(/^Publicidade\. Seguradora Exemplo\./)).toBeTruthy();
+  });
+
+  it('deve manter o resultado quando a busca do anuncio falha', async () => {
+    jest.mocked(listarAnuncios).mockRejectedValue(new Error('Network Error'));
+    jest.mocked(simularFrete).mockResolvedValue(simulacao as never);
+
+    await montarTela();
+    await preencherObrigatorios();
+    await simular();
+
+    await waitFor(() => expect(screen.getByText('ÚLTIMA SIMULAÇÃO')).toBeTruthy());
+
+    expect(screen.queryByText('PATROCINADO')).toBeNull();
   });
 });

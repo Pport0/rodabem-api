@@ -6,6 +6,10 @@ import FreteScreen from '../frete';
 import { getHistoricoFrete, simularFrete } from '@/services/freteService';
 import { Toast } from '@/shared/ui/molecules/Toast';
 
+jest.mock('@/services/anuncioService', () => ({
+  listarAnuncios: jest.fn(async () => []),
+  enderecoDaArte: (caminho: string) => `http://api.de.bancada${caminho}`,
+}));
 jest.mock('@/services/freteService', () => ({
   getHistoricoFrete: jest.fn(),
   simularFrete: jest.fn(),

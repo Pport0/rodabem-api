@@ -1,6 +1,7 @@
 import ScaledText from '@/components/scaledText';
 import { ComposicaoVeicular, HistoricoFreteItem, SimularFreteDto, TipoCarga } from "@/@types/frete";
 import Input from "@/components/input";
+import { EspacoAnuncio } from "@/components/espacoAnuncio";
 import { QueryErrorState } from "@/components/queryErrorState";
 import colors from "@/constants/colors";
 import { getHistoricoFrete, simularFrete } from "@/services/freteService";
@@ -461,6 +462,9 @@ export default function FreteScreen() {
           ))}
         </View>
       )}
+
+      {/* Secao 9.1: o espaco de publicidade fica abaixo do resultado, e so existe quando ha resultado. */}
+      {!!latestResult && <EspacoAnuncio espaco="FRETE_RESULTADO" />}
 
       {!latestResult && !!erroTabelaAntt && (
         <View style={styles.warningBox}>

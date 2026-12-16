@@ -11,9 +11,17 @@ import {
   updateLancamento,
 } from '../lancamentoService';
 import { createUser, deleteUser, exportarMeusDados, updateUser } from '../userService';
+import { enderecoDaArte, listarAnuncios } from '../anuncioService';
 
 jest.mock('../api', () => ({
-  api: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+  api: {
+    get: jest.fn(),
+    post: jest.fn(),
+    put: jest.fn(),
+    patch: jest.fn(),
+    delete: jest.fn(),
+    defaults: { baseURL: 'http://localhost:3000' },
+  },
 }));
 
 beforeEach(() => jest.clearAllMocks());
@@ -185,5 +193,27 @@ describe('Lancamento financeiro', () => {
 
     await expect(deleteLancamento(9)).resolves.toBeUndefined();
     expect(api.delete).toHaveBeenCalledWith('/lancamentos/9');
+  });
+});
+
+describe('Anuncios', () => {
+  it('deve pedir os anuncios de um espaco pelo GET /anuncios', async () => {
+    jest.mocked(api.get).mockResolvedValue({ data: { anuncios: [] } } as never);
+
+    await expect(listarAnuncios('HOME_RODAPE')).resolves.toEqual([]);
+
+    expect(api.get).toHaveBeenCalledWith('/anuncios', { params: { espaco: 'HOME_RODAPE' } });
+  });
+
+  it('deve montar o endereco da arte servida pela propria API', () => {
+    expect(enderecoDaArte('/static/anuncios/posto-exemplo.png')).toBe(
+      'http://localhost:3000/static/anuncios/posto-exemplo.png',
+    );
+  });
+
+  it('deve respeitar a arte hospedada pelo proprio anunciante', () => {
+    expect(enderecoDaArte('https://cdn.anunciante.com.br/banner.png')).toBe(
+      'https://cdn.anunciante.com.br/banner.png',
+    );
   });
 });

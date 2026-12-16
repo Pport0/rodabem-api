@@ -124,6 +124,7 @@ export class ExportacaoService {
         telefone: true,
         cpfEncrypted: true,
         diasAlertaVencimento: true,
+        premium: true,
         createdAt: true,
       },
     });
@@ -160,7 +161,7 @@ export class ExportacaoService {
       {
         nome: 'cadastro.csv',
         conteudo: csv(
-          ['Nome', 'CPF', 'E-mail', 'Telefone', 'Cadastrado em', 'Antecedência dos alertas (dias)'],
+          ['Nome', 'CPF', 'E-mail', 'Telefone', 'Cadastrado em', 'Antecedência dos alertas (dias)', 'Plano'],
           [[
             user.nome,
             this.cryptoService.decrypt(user.cpfEncrypted),
@@ -168,6 +169,7 @@ export class ExportacaoService {
             user.telefone,
             momentoRegistrado(user.createdAt),
             user.diasAlertaVencimento,
+            user.premium ? 'Premium' : 'Gratuito',
           ]],
         ),
       },

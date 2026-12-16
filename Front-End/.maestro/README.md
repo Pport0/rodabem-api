@@ -11,7 +11,7 @@ export DATABASE_URL="postgresql://root:root@localhost:5434/rodabem"
 export CRYPTO_SECRET="chave-de-bancada-com-32-caracteres-ou-mais"
 
 cd ../Back-End
-npx ts-node prisma/seed.ts                    # termo vigente e tabela da ANTT
+npx ts-node prisma/seed.ts                    # termo vigente, tabela da ANTT e anuncios de demonstracao
 npx ts-node test/maestro/semear-contas.ts     # contas da bancada, antes de CADA execucao
 PORT=3000 npx ts-node test/carga/subir-api.ts &
 
@@ -70,6 +70,10 @@ Criar a conta pela interface custava cerca de um minuto por fluxo — seis campo
 A derivação das credenciais a partir do índice está escrita duas vezes, em `semear-contas.ts` e em `_comum/conta.js`. **Mexer em uma obriga a mexer na outra**, e o sintoma de esquecer é o login falhando em todo fluxo de uma vez.
 
 **Semear de novo antes de cada execução.** As contas não servem duas vezes, e o script apaga e recria. Rodar a suíte de e2e do back também as apaga, porque o `clearDatabase` limpa a base inteira — depois dela, semear outra vez, inclusive o termo.
+
+O mesmo vale para os anúncios. `home/mostra-o-espaco-de-publicidade.yaml` procura o banner do "Posto Exemplo" que o `prisma/seed.ts` publica, e o `clearDatabase` apaga a tabela junto com o resto. Sem o seed, o rodapé fica vazio — que é o comportamento correto do aplicativo sem anunciante, e aparece no fluxo como falha de asserção.
+
+A arte dos banners é servida pela própria API, em `/static/anuncios/`, a partir de `Back-End/public/`. O fluxo afirma o selo "PATROCINADO" e o rótulo de acessibilidade do banner, porque o anúncio é uma imagem e não tem texto que o Maestro alcance.
 
 ## Armadilhas
 

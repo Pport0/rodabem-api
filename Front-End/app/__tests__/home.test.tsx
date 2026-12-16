@@ -6,12 +6,17 @@ import React, { ReactNode } from 'react';
 import Home from '../(drawer)/home';
 import { useUser } from '@/hooks/useUser';
 import { getAlertasVencimento } from '@/services/documentoService';
+import { listarAnuncios } from '@/services/anuncioService';
 
 jest.mock('@/hooks/useUser', () => ({ useUser: jest.fn() }));
 
 // #29: a Home passou a buscar os alertas de vencimento (useQuery), entao precisa de
 // QueryClientProvider e do servico mockado. Por padrao, sem alertas.
 jest.mock('@/services/documentoService', () => ({ getAlertasVencimento: jest.fn() }));
+jest.mock('@/services/anuncioService', () => ({
+  listarAnuncios: jest.fn(async () => []),
+  enderecoDaArte: (caminho: string) => `http://api.de.bancada${caminho}`,
+}));
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn(), back: jest.fn() },
@@ -147,5 +152,43 @@ describe('Tela inicial - alerta de vencimento (#29, RNE-11)', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar carregar novamente' }));
 
     expect(await screen.findByText('CNH vence em 15 dias')).toBeTruthy();
+  });
+});
+
+// Secao 9.1: rodape da tela inicial.
+describe('Tela inicial - espaco de publicidade', () => {
+  it('deve exibir o banner do rodape identificado como patrocinado', async () => {
+    jest.mocked(listarAnuncios).mockResolvedValue([
+      {
+        id: 1,
+        anunciante: 'Posto Exemplo',
+        imagemUrl: '/static/anuncios/posto-exemplo.png',
+        textoAlternativo: 'Posto Exemplo: diesel S-10 na BR-153.',
+        destinoUrl: null,
+      },
+    ]);
+
+    await montar();
+
+    expect(listarAnuncios).toHaveBeenCalledWith('HOME_RODAPE');
+    expect(screen.getByText('PATROCINADO')).toBeTruthy();
+    expect(screen.getByLabelText(/^Publicidade\. Posto Exemplo\./)).toBeTruthy();
+  });
+
+  it('nao deve reservar espaco no rodape quando nao ha anuncio', async () => {
+    jest.mocked(listarAnuncios).mockResolvedValue([]);
+
+    await montar();
+
+    expect(screen.queryByText('PATROCINADO')).toBeNull();
+  });
+
+  it('deve manter os atalhos quando a busca do anuncio falha', async () => {
+    jest.mocked(listarAnuncios).mockRejectedValue(new Error('Network Error'));
+
+    await montar();
+
+    expect(screen.getByText('MEUS DOCUMENTOS')).toBeTruthy();
+    expect(screen.queryByText('PATROCINADO')).toBeNull();
   });
 });

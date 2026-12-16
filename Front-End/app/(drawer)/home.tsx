@@ -2,6 +2,7 @@ import ScaledText from '@/components/scaledText';
 import colors from "@/constants/colors";
 import { ActionCard } from "@/components/actionCard";
 import { AlertaVencimento } from "@/components/alertaVencimento";
+import { EspacoAnuncio } from "@/components/espacoAnuncio";
 import { useUser } from "@/hooks/useUser";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
@@ -110,6 +111,9 @@ export default function Home() {
           onPress={() => router.push("/frete" as any)}
         />
       </View>
+
+      {/* Secao 9.1: rodape da tela inicial. Fica depois dos atalhos, no fim da rolagem. */}
+      <EspacoAnuncio espaco="HOME_RODAPE" />
     </ScrollView>
   );
 }

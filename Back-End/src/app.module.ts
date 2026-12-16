@@ -12,6 +12,7 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { TermoAceiteMiddleware } from './common/middleware/termo-aceite.middleware';
 import { LancamentosModule } from './lancamentos/lancamentos.module';
+import { AnunciosModule } from './anuncios/anuncios.module';
 
 
 @Module({
@@ -32,6 +33,7 @@ import { LancamentosModule } from './lancamentos/lancamentos.module';
     FreteModule,
     TermosModule,
     LancamentosModule,
+    AnunciosModule,
   ],
   providers: [
     {

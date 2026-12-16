@@ -24,7 +24,7 @@ model User {
   cpfEncrypted String
   cpfHash      String @unique
 
-  telefone  String? @unique
+  telefone String? @unique
 
   status Boolean @default(true)
 
@@ -32,6 +32,10 @@ model User {
 
   tokenVersion         Int @default(0)
   diasAlertaVencimento Int @default(30)
+
+  // RNE-14: Premium não vê anúncio. O plano pago não foi implementado, então nenhuma tela ou rota
+  // altera este campo — a marcação é feita no banco.
+  premium Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -336,4 +340,42 @@ model Lancamento {
   @@index([caminhaoId])
   @@index([data])
   @@map("lancamentos")
+}
+
+/// Os dois espaços da seção 9.1. Não há outros: tela cheia ou anúncio no meio de um cadastro
+/// contraria a RNE-14.
+enum EspacoAnuncio {
+  HOME_RODAPE
+  FRETE_RESULTADO
+}
+
+/// A ausência de relação com User é proposital: a RNE-14 proíbe anúncio direcionado por dados
+/// pessoais e o item 9.9 do Termo de Uso promete o mesmo. Sem a chave estrangeira, a tabela é
+/// incapaz de segmentar por pessoa.
+model Anuncio {
+  id Int @id @default(autoincrement())
+
+  espaco     EspacoAnuncio
+  anunciante String
+
+  /// Caminho relativo quando a API serve a arte, URL absoluta quando o anunciante a hospeda.
+  imagemUrl String
+
+  /// Descrição da arte para leitor de tela. Sem ela o anúncio não existe para o motorista cego.
+  textoAlternativo String
+
+  destinoUrl String?
+
+  ordem Int     @default(0)
+  ativo Boolean @default(true)
+
+  vigenciaInicio DateTime?
+  vigenciaFim    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Chave do seed, que precisa ser idempotente.
+  @@unique([espaco, anunciante])
+  @@map("anuncios")
 }

@@ -1,0 +1,30 @@
+appId: com.anonymous.rodabem
+name: home - rodape mostra o anuncio identificado como patrocinado
+---
+# Depende do `npx ts-node prisma/seed.ts`: sem ele nao ha anuncio e o rodape fica vazio.
+- runScript:
+    file: ../_comum/conta.js
+    env:
+      INDICE: "16"
+- runFlow: ../_comum/abrir.yaml
+- tapOn: "ENTRAR"
+- extendedWaitUntil:
+    visible: "Insira suas credenciais para acessar"
+    timeout: 30000
+- runFlow:
+    file: ../_comum/entrar.yaml
+    env:
+      CREDENCIAL: ${output.telefone}
+      SENHA: ${output.senha}
+- extendedWaitUntil:
+    visible: "O que você precisa hoje?"
+    timeout: 30000
+# O anuncio nao toma a tela: os atalhos continuam ocupando a primeira dobra inteira.
+- assertVisible: "MEU CAMINHÃO"
+- assertVisible: "CALCULADORA DE FRETE"
+# Banner e imagem: o que o Maestro alcanca e o selo e o rotulo de acessibilidade.
+- scrollUntilVisible:
+    element: "PATROCINADO"
+    direction: DOWN
+    visibilityPercentage: 80
+- assertVisible: ".*Publicidade. Posto Exemplo.*"

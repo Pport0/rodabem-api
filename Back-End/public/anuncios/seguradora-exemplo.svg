@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200">
+  <rect width="1200" height="1200" fill="#ffffff"/>
+  <g transform="translate(0,412.5)">
+    <rect width="1200" height="375" fill="#0E3B6B"/>
+    <rect x="0" y="0" width="14" height="375" fill="#36D399"/>
+    <circle cx="1090" cy="188" r="150" fill="#36D399" opacity="0.14"/>
+    <text x="1136" y="68" font-family="Helvetica" font-size="30" font-weight="bold" fill="#36D399" letter-spacing="3" text-anchor="end">SEGURADORA EXEMPLO</text>
+    <text x="64" y="212" font-family="Helvetica" font-size="86" font-weight="bold" fill="#ffffff">SEGURO DE CARGA</text>
+    <text x="64" y="272" font-family="Helvetica" font-size="30" fill="#ffffff" opacity="0.88">Cotacao antes de fechar o frete, direto do celular.</text>
+    <rect x="64" y="300" width="290" height="54" rx="27" fill="#36D399"/>
+    <text x="209" y="336" font-family="Helvetica" font-size="26" font-weight="bold" fill="#0E3B6B" text-anchor="middle">SAIBA MAIS</text>
+  </g>
+</svg>
