@@ -89,4 +89,8 @@ npx expo start --lan
 
 ---
 
+## Download do app (Android)
+[Baixar APK](https://github.com/Pport0/rodabem-api/releases/latest)
+> Permita "instalar de fontes desconhecidas" na primeira vez.
+
 Projeto desenvolvido como Trabalho de Conclusão de Curso.
